@@ -30,7 +30,9 @@ async function publicSite(browser,url,width){
   const hrefs=await page.locator('a[href^="https://wa.me/"]').evaluateAll(els=>els.map(el=>el.href));
   assert.equal(hrefs.length,4);
   assert.ok(hrefs.every(link=>new URL(link).pathname==='/'+phone));
-  assert.equal(await page.locator('.service').count(),6);
+  assert.equal(await page.locator('.service').count(),7);
+  assert.match(await page.getAttribute('#autoplay','aria-label'),/Iniciar/);
+  assert.equal(await page.getAttribute('[data-choice=industrial] img','src'),'assets/compressores.webp');
   assert.doesNotMatch(await page.innerText('footer'),/Prévia/i);
   assert.equal(await page.getAttribute('#industrial img','src'),'assets/compressores.webp');
   assert.ok(await page.evaluate(()=>document.querySelector('#start-quote').getBoundingClientRect().bottom<innerHeight));
@@ -50,7 +52,7 @@ async function publicSite(browser,url,width){
   await page.waitForFunction(()=>document.getElementById('gallery').scrollLeft>0);
   await page.click('#previous');
   await page.waitForFunction(()=>document.getElementById('gallery').scrollLeft<2);
-  for (const id of ['instalacao','manutencao','limpeza','comercial','domestica','camara']) {
+  for (const id of ['instalacao','manutencao','limpeza','industrial','comercial','domestica','camara']) {
     const card=page.locator('[data-choice='+id+']');
     await card.focus();
     await page.keyboard.press('Enter');
@@ -134,9 +136,40 @@ async function publicSite(browser,url,width){
   await page.locator('summary').last().click();
   assert.equal(await page.locator('details[open]').count(),1);
   await page.locator('footer').scrollIntoViewIfNeeded();
+  for (const button of await page.locator('#social button').all()) {
+    const network=await button.innerText();
+    await button.click();
+    assert.equal(await page.innerText('#social-title'),'Prévia do '+network);
+    assert.equal(await page.locator('#social-photos button').count(),network==='Instagram'?6:1);
+    await page.locator('#social-photos button').first().click();
+    await page.waitForSelector('#service-modal[open]');
+    await page.keyboard.press('Escape');
+  }
   await page.evaluate(()=>Promise.all([...document.images].map(el=>el.decode())));
   assert.ok(await page.evaluate(()=>document.fonts.check('700 24px "DM Sans"')));
   await fits(page);
+  await page.close();
+}
+
+async function rotation(browser,url) {
+  const page=await open(browser,url,1500);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.locator('#servicos').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
+  await page.waitForFunction(()=>document.getElementById('gallery').scrollLeft>100);
+  await page.click('#autoplay');
+  assert.match(await page.getAttribute('#autoplay','aria-label'),/Iniciar/);
+  const gallery=page.locator('#gallery');
+  await gallery.evaluate(el=>el.scrollTo({left:el.scrollWidth,behavior:'instant'}));
+  await page.waitForFunction(()=>document.getElementById('next-service').disabled);
+  await page.click('#autoplay');
+  await page.waitForFunction(()=>!document.getElementById('next-service').disabled);
+  await gallery.hover();
+  await page.waitForTimeout(750);
+  const left=await gallery.evaluate(el=>el.scrollLeft);
+  await page.waitForTimeout(3600);
+  assert.equal(await gallery.evaluate(el=>el.scrollLeft),left);
+  await page.mouse.move(0,0);
+  await page.waitForFunction(x=>document.getElementById('gallery').scrollLeft<x-50,left);
   await page.close();
 }
 
@@ -149,11 +182,14 @@ async function editor(browser,local,tmp) {
   await fill('Título','Teste local');
   await category('Contato');
   await fill('WhatsApp','(61) 99999-0000');
+  await fill('Instagram','@teste_empresa');
+  await fill('Facebook','https://facebook.com/teste.empresa');
   await fill('Região','Região teste');
   await fill('Horário','Horário teste');
   await category('Serviços');
   await fill('Descrição','Descrição de teste');
   await category('Industrial');
+  await fill('Título da seção','Serviço industrial de teste');
   await fill('Botão industrial','Ação de teste');
   await category('Dúvidas');
   await fill('Resposta sobre garantia','Garantia de teste');
@@ -165,6 +201,8 @@ async function editor(browser,local,tmp) {
   assert.match(await preview.locator('#coverage').innerText(),/Região teste[\s\S]*Horário teste/);
   assert.equal(await preview.locator('.service').first().getAttribute('data-text'),'Descrição de teste');
   assert.equal(await preview.locator('#industrial-cta').textContent(),'Ação de teste');
+  assert.equal(await preview.locator('[data-choice=industrial]').getAttribute('aria-label'),'Serviço industrial de teste');
+  assert.equal(await preview.locator('#social a').count(),2);
   assert.match(await preview.locator('.questions').textContent(),/Garantia de teste/);
   await fits(first);
   await first.click('#save');
@@ -188,7 +226,8 @@ test('Interface responsiva e orçamentos sem envio',async t=>{
   const local=await start(tmp);
   t.after(async()=>{await browser.close();local.server.close();rmSync(tmp,{recursive:true,force:true});});
   const url=process.env.SITE_URL||local.origin;
-  for(const width of [360,390,768,900,1440]) await t.test(width+' px',()=>publicSite(browser,url,width));
+  for(const width of [360,390,768,900,1440,1500]) await t.test(width+' px',()=>publicSite(browser,url,width));
+  await t.test('Galeria automática, inversão e pausa',()=>rotation(browser,url));
   await t.test('Painel local em cópia temporária',()=>editor(browser,local,tmp));
   assert.deepEqual(errors,[]);
 });

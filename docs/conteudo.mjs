@@ -1,4 +1,4 @@
-export const photos = {
+const photos = {
   instalacao: ['instalacao','Técnico posicionando um split na parede'],
   manutencao: ['manutencao','Manômetros conectados à unidade externa do ar-condicionado'],
   limpeza: ['limpeza','Filtro de ar sendo retirado para limpeza'],
@@ -6,6 +6,15 @@ export const photos = {
   domestica: ['geladeira','Geladeira de inox em uma cozinha'],
   camara: ['camara-fria','Evaporador instalado no interior de uma câmara fria']
 };
+// O cartão industrial reutiliza a seção editável, inclusive em publicações antigas.
+export function catalog(data) {
+  const cards=data.servicos.map(item=>({...item,photo:photos[item.id]}));
+  cards.splice(3,0,{
+    id:'industrial',titulo:data.tituloIndustrial,texto:data.textoIndustrial,dica:'',
+    photo:['compressores','Três compressores de refrigeração industrial com tubulação amarela',1536,1024]
+  });
+  return cards;
+}
 const entities = {'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'};
 export const esc = s => String(s).replace(/[&<>"']/g, x=>entities[x]);
 
@@ -16,9 +25,35 @@ function str(text, key, max, optional=false){
   return text.trim();
 }
 
+function profile(value,network) {
+  let input=str(value??'',network,300,true);
+  if (!input) return '';
+  if (/^pr[eé]via$/i.test(input)) return 'Prévia';
+  if (network==='instagram' && /^@?[a-z0-9._]{1,30}$/i.test(input)) {
+    input='instagram.com/'+input.replace(/^@/,'');
+  }
+  const invalid=new Error('Confira o link do perfil em '+network+'.com.');
+  let url;
+  try { url=new URL(/^https?:\/\//i.test(input)?input:'https://'+input); }
+  catch { throw invalid; }
+  if (url.username || url.password || url.port || url.hostname.replace(/^(www|m)\./,'')!==network+'.com') throw invalid;
+  const path=url.pathname.replace(/\/$/,'');
+  const base='https://www.'+network+'.com';
+  if (network==='instagram') {
+    if (!/^\/[a-z0-9._]{1,30}$/i.test(path) || /^\/(p|reels?|stories|explore|accounts)$/i.test(path)) throw invalid;
+  } else if (path==='/profile.php') {
+    const id=url.searchParams.get('id');
+    if (!id || !/^\d+$/.test(id)) throw invalid;
+    return base+path+'?id='+id;
+  } else if (!/^\/(?:[a-z0-9._-]+|people\/[^/]+\/\d+|share\/[a-z0-9]+)$/i.test(path) || /\.php$/i.test(path)) throw invalid;
+  return base+path+'/';
+}
+
 export function normalize(data) {
   if(!data || typeof data!=='object') throw new Error('Conteúdo inválido.');
   const valid={};
+  valid.instagram=profile(data.instagram,'instagram');
+  valid.facebook=profile(data.facebook,'facebook');
   for(const [key,max] of Object.entries({chamada:36,destaque:32,descricao:170,botao:35,regiao:150,horario:130,tituloIndustrial:60,textoIndustrial:370,chamadaIndustrial:40,garantia:450})){
     valid[key]=str(data[key],key,max,['regiao','horario','garantia'].includes(key));
   }
@@ -50,5 +85,12 @@ export function fields(x) {
           <p>${esc(q.resposta)}</p>
         </details>`).join('\n        ');
   values.semGarantia=x.garantia ? '' : ' hidden';
+  values.redes=['Instagram','Facebook'].map(name=>{
+    const id=name.toLowerCase();
+    if (!x[id]) return '';
+    const label=`<svg aria-hidden="true"><use href="#${id}"/></svg>${name}`;
+    if (x[id]==='Prévia') return `<button type="button" data-network="${id}" aria-label="Ver prévia do ${name}" aria-haspopup="dialog">${label}</button>`;
+    return `<a href="${esc(x[id])}" target="_blank" rel="noopener noreferrer" aria-label="PolarTech no ${name}">${label}</a>`;
+  }).join('');
   return values;
 }

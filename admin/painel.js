@@ -60,7 +60,7 @@ function input(container,data,key,title,max,optional=false){
   const label=document.createElement('label');
   label.className='field';
   label.textContent=title+(optional?' (opcional)':'');
-  const el=document.createElement(max>120?'textarea':'input');
+  const el=document.createElement(max>120 && !['instagram','facebook'].includes(key)?'textarea':'input');
   if(el.tagName==='TEXTAREA')el.rows=max>280?4:3;
   el.value=data[key];el.maxLength=max;el.required=!optional;
   el.addEventListener('input',()=>{
@@ -89,6 +89,12 @@ function draw(){
     field('botao','Botão de orçamento',35);
   }else if(active===1){
     field('whatsapp','WhatsApp com DDD',26);
+    field('instagram','Instagram · @ ou link do perfil',300,true);
+    field('facebook','Facebook · link da página',300,true);
+    const help=document.createElement('p');
+    help.className='help';
+    help.textContent='Use “Prévia” para exibir uma amostra no site, informe o perfil oficial ou deixe em branco para ocultar a rede.';
+    form.append(help);
     field('regiao','Região atendida',150,true);
     field('horario','Horário de atendimento',130,true);
   }else if(active===2){

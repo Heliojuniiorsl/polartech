@@ -13,6 +13,8 @@ O site monta orçamentos de ar-condicionado, refrigeração e instalação indus
 
 Se outra janela salvou uma edição, copie as alterações pendentes e recarregue antes de aplicá-las à versão nova. O painel bloqueia a gravação de uma versão antiga.
 
+Na aba **Contato**, use “Prévia” nos campos Instagram e Facebook para abrir amostras locais no rodapé. Para direcionar visitantes às redes oficiais, substitua esse texto pelo @ do Instagram e pela URL da página do Facebook. Um campo vazio oculta o respectivo botão. A aba **Industrial** controla a seção e o cartão correspondente em **Nossos serviços**.
+
 ## Atualizar a prévia
 
 A origem do Pages é a pasta `/docs` da branch `main`. Depois de editar o conteúdo local, revise e envie os dois arquivos gerados pelo painel.

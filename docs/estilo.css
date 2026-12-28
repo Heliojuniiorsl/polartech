@@ -86,6 +86,9 @@ h1 span{white-space:nowrap;color:var(--blue)}
 .circle svg{width:1.27rem;height:1.27rem;stroke-width:1.85}
 .circle:disabled{color:#93a1b5;border-color:#dee5ee}
 .circle:not(:disabled):hover{color:var(--blue);border-color:var(--blue);background:#f8fbff}
+#autoplay{color:var(--blue);background:#f3f8ff;border-color:#d4e4fc}
+#autoplay:hover{border-color:var(--blue)}
+#autoplay svg{width:1rem;height:1rem}
 .gallery{
   --count:4;--gap:clamp(1.15rem,1.7vw,1.75rem);
   list-style:none;display:flex;gap:var(--gap);overflow-x:auto;overscroll-behavior-x:contain;
@@ -162,6 +165,29 @@ footer{border-top:1px solid var(--line)}
 .foot .brand{width:11rem}
 .foot>span{font-size:.875rem;color:#56657a}
 .foot-phone{white-space:nowrap}
+.foot-contact{display:grid;justify-items:end;gap:.4rem}
+#social{display:flex;gap:1rem}
+#social:empty{display:none}
+#social :is(a,button){display:flex;align-items:center;gap:.32rem;color:var(--ink);font-size:.9rem;font-weight:700;min-height:2.4rem}
+#social :is(a,button):hover{color:var(--blue)}
+#social svg{width:1.18rem;height:1.18rem;color:var(--blue)}
+@media(max-width:30rem){
+  .foot-contact:has(#social:not(:empty)){flex-basis:100%;justify-items:start;gap:.1rem}
+}
+.social-top{display:flex;align-items:center;color:var(--blue);gap:.65rem;padding:1.5rem 4rem 1.5rem 1.3rem;border-bottom:1px solid var(--line)}
+.social-top h2{font-size:1.1rem;letter-spacing:-.02em}
+.social-bio{padding:1.4rem}
+.social-bio img{width:11rem}
+.social-bio p{color:var(--text);margin-top:.8rem;overflow-wrap:anywhere}
+.social-cover{height:9rem;object-fit:cover;object-position:50% 38%}
+[data-network="instagram"] .social-cover{display:none}
+#social-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+#social-photos button{overflow:hidden}
+#social-photos button:focus-visible{outline-offset:-4px;z-index:1}
+#social-photos img{aspect-ratio:1;height:100%;object-fit:cover;transition:transform .3s}
+#social-photos button:hover img{transform:scale(1.04)}
+#social-photos button:only-child{grid-column:1/-1}
+#social-photos button:only-child img{aspect-ratio:1.85}
 .foot-phone svg{width:1.3rem;height:1.3rem}
 
 /* Detalhes do serviço e conferência da mensagem */
@@ -255,7 +281,8 @@ dialog::backdrop{background:#05163085;backdrop-filter:blur(3px)}
   .services{padding-top:2.2rem}
   .section-top{gap:.4rem;margin-bottom:1.35rem}
   h2{font-size:clamp(1.7rem,6.95vw,2rem)}
-  .controls{gap:.5rem}
+  .controls{gap:.35rem}
+  .services h2{font-size:clamp(1.25rem,6.45vw,2rem)}
   .circle{width:2.5rem;height:2.5rem}
   .circle svg{width:1.125rem;height:1.125rem}
   .caption{font-size:1.12rem;padding-top:.86rem}
@@ -294,7 +321,7 @@ dialog::backdrop{background:#05163085;backdrop-filter:blur(3px)}
   .bar .brand{width:49vw}
   .bar{gap:.5rem}
   h2{font-size:1.55rem}
-  .services h2{font-size:1.43rem}
+  .services h2{font-size:min(6.35vw,1.43rem)}
   .controls{gap:.3rem}
   .circle{width:2.3rem;height:2.3rem}
   .form{display:flex;flex-direction:column}

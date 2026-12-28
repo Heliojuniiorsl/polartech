@@ -92,21 +92,93 @@ currentSection();
 const gallery = $('gallery');
 const prev = $('previous');
 const next = $('next-service');
+const autoplay = $('autoplay');
+let direction = 1;
+let paused = reduceMotion.matches;
+let inView = false;
+let interacting = false;
+let rotationTimer;
+
+function scheduleRotation() {
+  clearTimeout(rotationTimer);
+  if (paused || !inView || document.hidden || interacting ||
+      gallery.matches(':focus-within') || document.querySelector('dialog[open]')) return;
+  rotationTimer=setTimeout(()=>{
+    if (document.querySelector('dialog[open]')) return;
+    if (next.disabled) direction=-1;
+    if (prev.disabled) direction=1;
+    shift(direction);
+  },3200);
+}
+function setPaused(value) {
+  paused=value;
+  autoplay.hidden=false;
+  autoplay.title=paused?'Iniciar animação dos serviços':'Pausar animação dos serviços';
+  autoplay.setAttribute('aria-label',autoplay.title);
+  autoplay.querySelector('use').setAttribute('href',paused?'#play':'#pause');
+  scheduleRotation();
+}
 function updateGallery() {
   prev.disabled = gallery.scrollLeft < 2;
   next.disabled = gallery.scrollWidth - gallery.clientWidth - gallery.scrollLeft < 3;
+  scheduleRotation();
 }
-function shift(direction) {
-  const stride = gallery.children[1].offsetLeft - gallery.children[0].offsetLeft;
-  gallery.scrollBy({left:stride*direction,behavior:reduceMotion.matches ? 'instant' : 'smooth'});
+function shift(step) {
+  direction=step;
+  const end=gallery.scrollWidth-gallery.clientWidth;
+  const start=gallery.firstElementChild.offsetLeft;
+  // No celular, o último cartão pode parar antes do passo completo.
+  const stops=[...gallery.children].map(card=>Math.min(end,card.offsetLeft-start));
+  if (step<0) stops.reverse();
+  const left=stops.find(x=>(x-gallery.scrollLeft)*step>2);
+  if (left!==undefined) gallery.scrollTo({left,behavior:reduceMotion.matches?'instant':'smooth'});
+  scheduleRotation();
 }
 prev.addEventListener('click', () => shift(-1));
 next.addEventListener('click', () => shift(1));
+autoplay.addEventListener('click',()=>setPaused(!paused));
+reduceMotion.addEventListener('change',()=>setPaused(reduceMotion.matches));
+document.addEventListener('visibilitychange',scheduleRotation);
+gallery.addEventListener('pointerenter',()=>{interacting=true;scheduleRotation();});
+gallery.addEventListener('pointerleave',()=>{interacting=false;scheduleRotation();});
+gallery.addEventListener('focusin',scheduleRotation);
+gallery.addEventListener('focusout',()=>queueMicrotask(scheduleRotation));
+setPaused(paused);
+new IntersectionObserver(([entry])=>{
+  inView=entry.intersectionRatio>=0.25;
+  scheduleRotation();
+},{threshold:0.25}).observe(gallery);
 gallery.addEventListener('scroll',updateGallery,{passive:true});
 new ResizeObserver(updateGallery).observe(gallery);
 updateGallery();
 
 const detail = $('service-modal');
+const socialModal = $('social-modal');
+$('social').addEventListener('click',event=>{
+  const button=event.target.closest('button[data-network]');
+  if (!button) return;
+  const network=button.dataset.network;
+  const instagram=network==='instagram';
+  socialModal.dataset.network=network;
+  socialModal.querySelector('.social-top use').setAttribute('href','#'+network);
+  $('social-title').textContent='Prévia do '+button.textContent.trim();
+  const cards=[...gallery.querySelectorAll('.service')];
+  const photos=instagram ? cards.slice(0,6) : cards.filter(card=>card.dataset.choice==='industrial');
+  $('social-photos').replaceChildren(...photos.map(card=>{
+    const item=document.createElement('button');
+    item.type='button';
+    item.setAttribute('aria-label',card.getAttribute('aria-label'));
+    item.setAttribute('aria-haspopup','dialog');
+    item.append(card.querySelector('img').cloneNode());
+    item.onclick=()=>{
+      socialModal.close();
+      card.click();
+    };
+    return item;
+  }));
+  socialModal.showModal();
+  socialModal.scrollTop=0;
+});
 const review = $('review');
 const service = $('service');
 const equipment = $('equipment');
@@ -180,6 +252,7 @@ document.querySelectorAll('[data-choice]').forEach(card => {
   card.addEventListener('click', () => {
     selectedService = card.dataset.choice;
     $('detail-photo').src=card.querySelector('img').src;
+    $('detail-photo').alt=card.querySelector('img').alt;
     $('detail-title').textContent=card.querySelector('.caption').textContent.trim();
     $('detail-text').textContent=card.dataset.text;
     $('detail-hint').textContent=card.dataset.hint;
@@ -205,6 +278,7 @@ $('start-quote').addEventListener('click', () => {
   configureForm();
 });
 document.querySelectorAll('dialog').forEach(d => {
+  d.addEventListener('close',scheduleRotation);
   d.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click',()=>d.close()));
   d.addEventListener('click', e => { if (e.target === d) d.close(); });
 });

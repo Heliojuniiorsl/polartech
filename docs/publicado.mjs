@@ -1,4 +1,4 @@
-import { fields, normalize } from './conteudo.mjs';
+import { catalog, fields, normalize } from './conteudo.mjs';
 
 export async function loadPublished(url, key) {
   const endpoint=url+'/rest/v1/polartech_conteudo?estado=eq.publicado&select=dados';
@@ -19,6 +19,7 @@ export async function loadPublished(url, key) {
   find('#titulo').firstChild.textContent=data.chamada;
   find('#titulo span').textContent=data.destaque;
   find('.lead p').textContent=data.descricao;
+  find('.social-bio p').textContent=data.descricao;
   find('#start-quote span').textContent=data.botao;
   find('#industrial-title').textContent=data.tituloIndustrial;
   find('.industrial-copy p').textContent=data.textoIndustrial;
@@ -27,10 +28,11 @@ export async function loadPublished(url, key) {
   find('#warranty').hidden=!data.garantia;
   find('meta[name=description]').content='PolarTech Refrigeração Comercial. '+data.descricao;
   find('meta[property="og:description"]').content=data.descricao;
-  // Os dois fragmentos usam o mesmo escape HTML que o gerador estático.
+  // Os fragmentos usam o mesmo escape HTML que o gerador estático.
   find('#coverage').innerHTML=values.atendimento;
+  find('#social').innerHTML=values.redes;
   find('.questions').innerHTML=values.faq;
-  for (const card of data.servicos) {
+  for (const card of catalog(data)) {
     const el=find('[data-choice="'+card.id+'"]');
     el.dataset.text=card.texto;
     el.dataset.hint=card.dica;

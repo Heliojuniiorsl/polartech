@@ -24,6 +24,19 @@ test('Página, âncoras e arquivos locais funcionam em subdiretório',()=>{
   assert.match(page,/id="company-field"/);
   assert.ok(!page.includes('{{'));
 });
+test('Perfis opcionais, links válidos e cartão industrial sincronizado',()=>{
+  const data={...readContent(),instagram:'',facebook:'',tituloIndustrial:'Indústria & operação'};
+  const empty=render(data);
+  assert.match(empty,/id="social"[^>]*><\/nav>/);
+  assert.match(empty,/data-choice="industrial".*aria-label="Indústria &amp; operação"/);
+  data.instagram='@teste_empresa';
+  data.facebook='https://m.facebook.com/profile.php?id=12345&ref=example';
+  const html=render(data);
+  assert.ok(html.includes('https://www.instagram.com/teste_empresa/'));
+  assert.ok(html.includes('https://www.facebook.com/profile.php?id=12345"'));
+  assert.throws(()=>normalize({...data,instagram:'https://instagram.com.example.org/perfil'}));
+  assert.throws(()=>normalize({...data,facebook:'javascript:alert(1)'}));
+});
 test('Telefone, textos e limites do painel',()=>{
   const data=readContent();
   data.whatsapp='(61) 99999-0000';

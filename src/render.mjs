@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { normalize, photos, esc, fields } from '../docs/conteudo.mjs';
+import { normalize, catalog, esc, fields } from '../docs/conteudo.mjs';
 
 export const root = fileURLToPath(new URL('../', import.meta.url));
 export const contentPath = new URL('../conteudo.json', import.meta.url);
@@ -26,11 +26,11 @@ export function render(data, config=publicConfig()) {
   const x=normalize(data);
   const values=fields(x);
   values.remoto=config ? '\n  <meta name="polartech" content="'+esc(config.url)+'" data-key="'+esc(config.key)+'">' : '';
-  values.cards=x.servicos.map((item,index)=>{
-    const [image,alt]=photos[item.id];
+  values.cards=catalog(x).map((item,index)=>{
+    const [image,alt,width=764,height=508]=item.photo;
     return `<li>
           <button class="service" type="button" data-choice="${item.id}" data-text="${esc(item.texto)}" data-hint="${esc(item.dica)}" aria-haspopup="dialog" aria-label="${esc(item.titulo)}">
-            <span class="photo"><img src="assets/${image}.webp" width="764" height="508" alt="${alt}"${index>3?' loading="lazy"':''}></span>
+            <span class="photo"><img src="assets/${image}.webp" width="${width}" height="${height}" alt="${alt}"${index>3?' loading="lazy"':''}></span>
             <span class="caption">${esc(item.titulo)}<svg aria-hidden="true"><use href="#plus"/></svg></span>
           </button>
         </li>`;
