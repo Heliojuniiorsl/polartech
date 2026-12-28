@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none" stroke="#0065ee" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+ <g id="raio"><path d="M18 2v32m-5-28 5 5 5-5M13 30l5-5 5 5"/></g>
+ <use href="#raio" transform="rotate(60 18 18)"/><use href="#raio" transform="rotate(-60 18 18)"/>
+</svg>

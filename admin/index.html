@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Editor do site | PolarTech</title>
+  <link rel="icon" href="/assets/floco.svg">
+  <link rel="stylesheet" href="/estilo.css">
+  <link rel="stylesheet" href="/admin/painel.css">
+  <script defer src="/admin/painel.js"></script>
+</head>
+<body>
+<header><img src="/assets/polartech.webp" alt="PolarTech"><span id="mode">Editor local</span><a id="site" href="/" rel="noopener" target="_blank">Ver site salvo</a><button id="logout" type="button" hidden>Sair</button></header>
+<p id="locked" class="lock" role="status">Carregando o editor…</p>
+<section id="access" hidden>
+  <h1>Acesso ao painel</h1>
+  <p>Use a conta de administrador da PolarTech.</p>
+  <form id="login" method="post">
+    <label class="field">E-mail<input type="email" id="email" required autocomplete="username"></label>
+    <label class="field">Senha<input type="password" id="password" required autocomplete="current-password"></label>
+    <button type="submit" class="btn primary">Entrar</button>
+    <p id="auth-note" role="alert"></p>
+  </form>
+</section>
+<main id="app" hidden>
+ <div class="title">
+  <div><h1>Conteúdo do site</h1><p>Edite o texto e confira a prévia antes de salvar.</p></div>
+  <button type="button" id="undo">Desfazer alterações</button>
+ </div>
+ <div class="editor">
+  <section aria-label="Editar informações">
+    <nav id="categories" aria-label="Seção do site"></nav>
+    <form id="editor"></form>
+    <div class="save-row">
+      <button class="btn primary" type="submit" form="editor" id="save">Salvar alterações</button>
+      <button class="view" type="button" id="update">Ver prévia</button>
+      <button type="button" id="publish" class="btn" disabled hidden>Publicar rascunho</button>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <p id="help" class="help">Salvar atualiza apenas este computador. Para atualizar a prévia no GitHub, envie as alterações do projeto.</p>
+  </section>
+  <section class="preview" aria-label="Prévia do site">
+    <div class="tools"><strong>Prévia</strong><div><button type="button" id="large" aria-pressed="true">Tela ampla</button><button type="button" id="small" aria-pressed="false">Celular</button></div></div>
+    <iframe id="screen" title="Prévia da PolarTech" sandbox="allow-same-origin allow-scripts allow-forms" referrerpolicy="no-referrer"></iframe>
+  </section>
+ </div>
+</main>
+</body></html>

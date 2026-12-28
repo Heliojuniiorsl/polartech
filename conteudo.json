@@ -1,0 +1,73 @@
+{
+  "chamada": "Instalação de",
+  "destaque": "ar-condicionado",
+  "descricao": "Climatização e refrigeração para residências, comércios e indústrias.",
+  "botao": "Solicitar orçamento",
+  "whatsapp": "5561999544753",
+  "regiao": "",
+  "horario": "",
+  "tituloIndustrial": "Instalação industrial",
+  "textoIndustrial": "Climatização e refrigeração para galpões, fábricas e centros de distribuição. A avaliação considera o espaço, a rotina da operação e a temperatura necessária em cada área.",
+  "chamadaIndustrial": "Solicitar avaliação industrial",
+  "garantia": "Os serviços têm garantia. Confirme com a equipe a cobertura e o prazo para o seu equipamento antes da contratação.",
+  "servicos": [
+    {
+      "id": "instalacao",
+      "titulo": "Instalação de split",
+      "texto": "A equipe avalia a posição das unidades interna e externa, o trajeto da tubulação e a saída de água.",
+      "dica": "Se já tiver o aparelho, envie pelo WhatsApp o modelo e fotos dos dois locais."
+    },
+    {
+      "id": "manutencao",
+      "titulo": "Manutenção e reparo",
+      "texto": "Peça uma revisão preventiva ou uma avaliação de problemas como gotejamento, ruído e perda de refrigeração.",
+      "dica": "Conte quando a falha começou e se apareceu algum código no painel."
+    },
+    {
+      "id": "limpeza",
+      "titulo": "Higienização",
+      "texto": "A limpeza de filtros, serpentina e bandeja de drenagem ajuda a remover a sujeira acumulada na unidade interna.",
+      "dica": "Se souber, informe quando o aparelho foi higienizado pela última vez."
+    },
+    {
+      "id": "comercial",
+      "titulo": "Refrigeração comercial",
+      "texto": "Instalação e manutenção de ilhas, expositores e balcões refrigerados de mercados, padarias e restaurantes.",
+      "dica": "Informe o equipamento e, em caso de falha, o que mudou no funcionamento."
+    },
+    {
+      "id": "domestica",
+      "titulo": "Geladeiras e freezers",
+      "texto": "Peça uma avaliação para problemas de temperatura, formação de gelo, vazamento de água ou ruídos no equipamento.",
+      "dica": "Se possível, inclua a marca e o modelo no pedido."
+    },
+    {
+      "id": "camara",
+      "titulo": "Câmaras frias",
+      "texto": "Atendimento para câmaras de resfriados e congelados. Indique se precisa de instalação, manutenção ou reparo.",
+      "dica": "Inclua as dimensões aproximadas e a temperatura desejada, se souber."
+    }
+  ],
+  "duvidas": [
+    {
+      "pergunta": "Quanto custa instalar um ar-condicionado?",
+      "resposta": "O valor depende do modelo, da capacidade, da distância entre as unidades e do acesso ao local. Informe se o imóvel já tem tubulação e dreno para a equipe preparar a proposta."
+    },
+    {
+      "pergunta": "Preciso saber a capacidade em BTUs?",
+      "resposta": "Você pode escolher “Não sei”. Se já tiver o aparelho, envie uma foto da etiqueta pelo WhatsApp. Se estiver escolhendo, vale indicar o tamanho do ambiente e se ele recebe sol direto."
+    },
+    {
+      "pergunta": "O que informar para uma instalação industrial?",
+      "resposta": "Indique o uso do espaço, a cidade e o tipo de sistema que procura. Se tiver essas informações, acrescente a área aproximada, a temperatura desejada e os horários de operação. A equipe avalia se é preciso visitar o local."
+    },
+    {
+      "pergunta": "Posso enviar fotos ou uma planta do local?",
+      "resposta": "Sim. Depois de abrir a conversa no WhatsApp, anexe fotos do ambiente ou uma planta que você tenha autorização para compartilhar."
+    },
+    {
+      "pergunta": "Como confirmar o atendimento no meu bairro?",
+      "resposta": "Informe cidade e bairro no pedido. A equipe confirma a disponibilidade para a sua região e combina a visita pelo WhatsApp."
+    }
+  ]
+}
