@@ -161,6 +161,7 @@ footer{border-top:1px solid var(--line)}
 .foot{display:flex;align-items:center;justify-content:space-between;gap:2rem;padding:2rem 0 2.2rem}
 .foot .brand{width:11rem}
 .foot>span{font-size:.875rem;color:#56657a}
+.foot-phone{white-space:nowrap}
 .foot-phone svg{width:1.3rem;height:1.3rem}
 
 /* Detalhes do serviço e conferência da mensagem */
@@ -346,24 +347,29 @@ h1,.caption,.coverage p,.intro h2,.modal h2,.modal p,summary,.faq p,.industrial-
  .scene img{object-position:46% center}
  .lead{padding-block:2.7rem}
 }
+@media(min-width:51.01rem) and (max-width:74rem){
+ .industrial-copy{padding-block:clamp(2rem,3.3vw,2.5rem)}
+ .industrial figure{min-height:0}
+ .factory{width:2rem;height:2rem;margin-bottom:.85rem}
+ .industrial-copy p{margin:.9rem 0 1.4rem}
+}
 @media(max-width:51rem){
  .signature{order:3;flex:0 0 100%;text-align:left}
- .industrial-copy>div{padding-right:9%}
-}
-@media(max-width:44rem){
  .industrial{grid-template-columns:1fr}
  .industrial-copy{justify-content:center;padding:2.7rem 0}
  .industrial-copy>div{width:var(--container);padding:0}
  .industrial-copy p{margin:.9rem 0 1.4rem}
- .industrial figure{min-height:0;aspect-ratio:1.8}
+ .industrial figure{min-height:0;aspect-ratio:1.65}
  .industrial-cta{font-size:1rem;min-height:3.15rem}
+ .factory{margin-bottom:1.25rem;width:2.2rem;height:2.2rem}
+}
+@media(max-width:44rem){
  .lead h1,.lead-actions{max-width:100%}
  .benefits{font-size:clamp(.73rem,3.4vw,.92rem);gap:2.5vw;margin-top:1.22rem}
  .benefits span{gap:1.15vw}
  .benefits span+span{padding-left:2.5vw}
  .benefits svg{width:1.12rem;height:1.12rem}
  .lead{padding-top:2.15rem}
- .factory{margin-bottom:1.25rem;width:2.2rem;height:2.2rem}
  .lead-secondary{display:none}
  .lead .btn{padding-inline:1.3rem}
 }

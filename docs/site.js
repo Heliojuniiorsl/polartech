@@ -157,7 +157,7 @@ function configureForm() {
   }
   for (const [field,visible] of [
     [capacity,isAir], [need,!isAir && !other && !industrial], [company,industrial],
-    [size,industrial], [quantity,!industrial], [equipment,!other], [area,!industrial],
+    [size,industrial], [quantity,!industrial && !other], [equipment,!other], [area,!industrial],
     [city,industrial], [district,industrial]
   ]) {
     $(field.id+'-field').hidden=!visible;
@@ -168,7 +168,6 @@ function configureForm() {
   nameField.placeholder=industrial?'Responsável pelo pedido':'Nome';
   $('customer-field').classList.toggle('wide',industrial);
   $('building-field').classList.toggle('wide',other);
-  $('quantity-field').classList.toggle('wide',other);
   notes.placeholder=entry.placeholder;
   adjustButtons();
   updateRequired();
@@ -307,9 +306,6 @@ review.addEventListener('close',()=>{
 });
 form.querySelector('button[type=submit]').disabled=false;
 $('year').textContent=String(new Date().getFullYear());
-if (location.hostname.endsWith('.github.io')) {
-  document.querySelector('.signature').prepend('Prévia do projeto · ');
-}
 
 const remote=document.querySelector('meta[name="polartech"]');
 if (remote && location.protocol!=='file:') {
