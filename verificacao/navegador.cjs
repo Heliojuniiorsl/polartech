@@ -31,7 +31,8 @@ async function publicSite(browser,url,width){
   assert.equal(hrefs.length,4);
   assert.ok(hrefs.every(link=>new URL(link).pathname==='/'+phone));
   assert.equal(await page.locator('.service').count(),7);
-  assert.match(await page.getAttribute('#autoplay','aria-label'),/Iniciar/);
+  assert.equal(await page.locator('#autoplay,#inicio a[href="#industrial"]').count(),0);
+  assert.equal(await page.locator('#nav a[href="#industrial"]').count(),1);
   assert.equal(await page.getAttribute('[data-choice=industrial] img','src'),'assets/compressores.webp');
   assert.doesNotMatch(await page.innerText('footer'),/Prévia/i);
   assert.equal(await page.getAttribute('#industrial img','src'),'assets/compressores.webp');
@@ -48,10 +49,13 @@ async function publicSite(browser,url,width){
   }
   await page.click('#nav a[href="#servicos"]');
   assert.equal(new URL(page.url()).hash,'#servicos');
+  const second=page.locator('#gallery li').nth(1);
+  const initialX=(await second.boundingBox()).x;
   await page.click('#next-service');
-  await page.waitForFunction(()=>document.getElementById('gallery').scrollLeft>0);
+  const shiftedX=(await second.boundingBox()).x;
+  assert.ok(shiftedX<initialX-100);
   await page.click('#previous');
-  await page.waitForFunction(()=>document.getElementById('gallery').scrollLeft<2);
+  assert.ok((await second.boundingBox()).x>shiftedX+100);
   for (const id of ['instalacao','manutencao','limpeza','industrial','comercial','domestica','camara']) {
     const card=page.locator('[data-choice='+id+']');
     await card.focus();
@@ -145,6 +149,7 @@ async function publicSite(browser,url,width){
     await page.waitForSelector('#service-modal[open]');
     await page.keyboard.press('Escape');
   }
+  await page.waitForFunction(()=>[...document.images].every(el=>el.complete));
   await page.evaluate(()=>Promise.all([...document.images].map(el=>el.decode())));
   assert.ok(await page.evaluate(()=>document.fonts.check('700 24px "DM Sans"')));
   await fits(page);
@@ -155,21 +160,29 @@ async function rotation(browser,url) {
   const page=await open(browser,url,1500);
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.locator('#servicos').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
-  await page.waitForFunction(()=>document.getElementById('gallery').scrollLeft>100);
-  await page.click('#autoplay');
-  assert.match(await page.getAttribute('#autoplay','aria-label'),/Iniciar/);
-  const gallery=page.locator('#gallery');
-  await gallery.evaluate(el=>el.scrollTo({left:el.scrollWidth,behavior:'instant'}));
-  await page.waitForFunction(()=>document.getElementById('next-service').disabled);
-  await page.click('#autoplay');
-  await page.waitForFunction(()=>!document.getElementById('next-service').disabled);
-  await gallery.hover();
-  await page.waitForTimeout(750);
-  const left=await gallery.evaluate(el=>el.scrollLeft);
-  await page.waitForTimeout(3600);
-  assert.equal(await gallery.evaluate(el=>el.scrollLeft),left);
-  await page.mouse.move(0,0);
-  await page.waitForFunction(x=>document.getElementById('gallery').scrollLeft<x-50,left);
+  // Volte um cartão para observar a emenda do último com o primeiro.
+  await page.click('#previous');
+  await page.locator('#gallery').hover();
+  await page.waitForTimeout(850);
+  const positions=await page.evaluate(async()=>{
+    const gallery=document.getElementById('gallery');
+    const samples=[];
+    for (let i=0;i<15;i++) {
+      const bounds=gallery.getBoundingClientRect();
+      const rects=[...gallery.children].map(li=>li.getBoundingClientRect());
+      const gap=parseFloat(getComputedStyle(gallery).columnGap);
+      const first=rects[0].left-bounds.left;
+      const last=rects.at(-1).right-bounds.left;
+      samples.push({first,last,gap});
+      await new Promise(done=>setTimeout(done,400));
+    }
+    return samples;
+  });
+  assert.ok(positions[0].first>0 && positions.at(-1).first<0);
+  for (const [i,p] of positions.entries()) {
+    if (i) assert.ok(p.first<positions[i-1].first-2,'Movimento contínuo com mouse sobre a galeria');
+    if (p.first>0) assert.ok(Math.abs(p.first-p.last-p.gap)<1,'Espaço entre último e primeiro');
+  }
   await page.close();
 }
 
@@ -227,7 +240,7 @@ test('Interface responsiva e orçamentos sem envio',async t=>{
   t.after(async()=>{await browser.close();local.server.close();rmSync(tmp,{recursive:true,force:true});});
   const url=process.env.SITE_URL||local.origin;
   for(const width of [360,390,768,900,1440,1500]) await t.test(width+' px',()=>publicSite(browser,url,width));
-  await t.test('Galeria automática, inversão e pausa',()=>rotation(browser,url));
+  await t.test('Galeria contínua do último para o primeiro',()=>rotation(browser,url));
   await t.test('Painel local em cópia temporária',()=>editor(browser,local,tmp));
   assert.deepEqual(errors,[]);
 });

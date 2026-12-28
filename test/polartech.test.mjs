@@ -14,7 +14,7 @@ test('Página, âncoras e arquivos locais funcionam em subdiretório',()=>{
     if(path.startsWith('#')) assert.ok(ids.includes(path.slice(1)),path);
     else if(!path.startsWith('https:')) {
       assert.ok(!path.startsWith('/') && !path.includes('..'),path);
-      assert.ok(existsSync(join(root,'docs',path)),path);
+      assert.ok(existsSync(join(root,'docs',path.split('?')[0])),path);
     }
   }
   const js=readFileSync(join(root,'docs','site.js'),'utf8');

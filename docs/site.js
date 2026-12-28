@@ -90,67 +90,77 @@ window.addEventListener('resize',currentSection);
 currentSection();
 
 const gallery = $('gallery');
-const prev = $('previous');
-const next = $('next-service');
-const autoplay = $('autoplay');
-let direction = 1;
-let paused = reduceMotion.matches;
-let inView = false;
-let interacting = false;
-let rotationTimer;
+// A posição é medida em cartões, inclusive durante o redimensionamento.
+// Quando um item sai por inteiro à esquerda, ele volta à direita da fila.
+const slides = [...gallery.children];
+let stride = 0;
+let position = 0;
+let pending = 0;
+let lastFrame = 0;
+let drag = null;
+let keyboardFocus = false;
 
-function scheduleRotation() {
-  clearTimeout(rotationTimer);
-  if (paused || !inView || document.hidden || interacting ||
-      gallery.matches(':focus-within') || document.querySelector('dialog[open]')) return;
-  rotationTimer=setTimeout(()=>{
-    if (document.querySelector('dialog[open]')) return;
-    if (next.disabled) direction=-1;
-    if (prev.disabled) direction=1;
-    shift(direction);
-  },3200);
+function drawGallery() {
+  position=(position+slides.length)%slides.length;
+  slides.forEach((slide,index)=>{
+    const wrap=index-position<=-1 ? slides.length : 0;
+    slide.style.transform='translate3d('+((wrap-position)*stride)+'px,0,0)';
+  });
 }
-function setPaused(value) {
-  paused=value;
-  autoplay.hidden=false;
-  autoplay.title=paused?'Iniciar animação dos serviços':'Pausar animação dos serviços';
-  autoplay.setAttribute('aria-label',autoplay.title);
-  autoplay.querySelector('use').setAttribute('href',paused?'#play':'#pause');
-  scheduleRotation();
+function measureGallery() {
+  const gap=parseFloat(getComputedStyle(gallery).columnGap);
+  stride=slides[0].getBoundingClientRect().width+gap;
+  drawGallery();
 }
-function updateGallery() {
-  prev.disabled = gallery.scrollLeft < 2;
-  next.disabled = gallery.scrollWidth - gallery.clientWidth - gallery.scrollLeft < 3;
-  scheduleRotation();
+function animateGallery(now) {
+  const elapsed=lastFrame ? Math.min(now-lastFrame,80) : 0;
+  lastFrame=now;
+  if (!drag && !keyboardFocus) {
+    const extra=pending*(1-Math.exp(-elapsed/95));
+    pending-=extra;
+    position+=elapsed/(reduceMotion.matches ? 10500 : 5600)+extra;
+    drawGallery();
+  }
+  requestAnimationFrame(animateGallery);
 }
 function shift(step) {
-  direction=step;
-  const end=gallery.scrollWidth-gallery.clientWidth;
-  const start=gallery.firstElementChild.offsetLeft;
-  // No celular, o último cartão pode parar antes do passo completo.
-  const stops=[...gallery.children].map(card=>Math.min(end,card.offsetLeft-start));
-  if (step<0) stops.reverse();
-  const left=stops.find(x=>(x-gallery.scrollLeft)*step>2);
-  if (left!==undefined) gallery.scrollTo({left,behavior:reduceMotion.matches?'instant':'smooth'});
-  scheduleRotation();
+  if (reduceMotion.matches) {
+    position+=step;
+    drawGallery();
+  } else pending+=step;
 }
-prev.addEventListener('click', () => shift(-1));
-next.addEventListener('click', () => shift(1));
-autoplay.addEventListener('click',()=>setPaused(!paused));
-reduceMotion.addEventListener('change',()=>setPaused(reduceMotion.matches));
-document.addEventListener('visibilitychange',scheduleRotation);
-gallery.addEventListener('pointerenter',()=>{interacting=true;scheduleRotation();});
-gallery.addEventListener('pointerleave',()=>{interacting=false;scheduleRotation();});
-gallery.addEventListener('focusin',scheduleRotation);
-gallery.addEventListener('focusout',()=>queueMicrotask(scheduleRotation));
-setPaused(paused);
-new IntersectionObserver(([entry])=>{
-  inView=entry.intersectionRatio>=0.25;
-  scheduleRotation();
-},{threshold:0.25}).observe(gallery);
-gallery.addEventListener('scroll',updateGallery,{passive:true});
-new ResizeObserver(updateGallery).observe(gallery);
-updateGallery();
+$('previous').addEventListener('click',()=>shift(-1));
+$('next-service').addEventListener('click',()=>shift(1));
+
+// O foco por teclado mantém o serviço escolhido visível durante a leitura.
+gallery.addEventListener('focusin',event=>{
+  keyboardFocus=event.target.matches(':focus-visible');
+  if (!keyboardFocus) return;
+  pending=0;
+  const index=slides.indexOf(event.target.closest('li'));
+  const distance=(index-position+slides.length)%slides.length;
+  if ((distance+1)*stride>gallery.clientWidth+1) position=index;
+  drawGallery();
+});
+gallery.addEventListener('focusout',()=>{keyboardFocus=false;});
+gallery.addEventListener('pointerdown',()=>{keyboardFocus=false;});
+gallery.addEventListener('touchstart',event=>{
+  if (event.touches.length!==1) { drag=null; return; }
+  drag={x:event.touches[0].clientX,position};
+  pending=0;
+},{passive:true});
+gallery.addEventListener('touchmove',event=>{
+  if (!drag || !stride) return;
+  position=drag.position+(drag.x-event.touches[0].clientX)/stride;
+  drawGallery();
+},{passive:true});
+for (const type of ['touchend','touchcancel']) {
+  gallery.addEventListener(type,()=>{drag=null;},{passive:true});
+}
+gallery.classList.add('loop');
+measureGallery();
+new ResizeObserver(measureGallery).observe(gallery);
+requestAnimationFrame(animateGallery);
 
 const detail = $('service-modal');
 const socialModal = $('social-modal');
@@ -246,7 +256,7 @@ function configureForm() {
 }
 configureForm();
 service.addEventListener('change',configureForm);
-window.addEventListener('pageshow', () => {configureForm(); currentSection(); updateGallery();});
+window.addEventListener('pageshow', () => {configureForm(); currentSection(); measureGallery();});
 
 document.querySelectorAll('[data-choice]').forEach(card => {
   card.addEventListener('click', () => {
@@ -278,7 +288,6 @@ $('start-quote').addEventListener('click', () => {
   configureForm();
 });
 document.querySelectorAll('dialog').forEach(d => {
-  d.addEventListener('close',scheduleRotation);
   d.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click',()=>d.close()));
   d.addEventListener('click', e => { if (e.target === d) d.close(); });
 });

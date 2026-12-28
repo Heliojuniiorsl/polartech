@@ -30,7 +30,7 @@ export function render(data, config=publicConfig()) {
     const [image,alt,width=764,height=508]=item.photo;
     return `<li>
           <button class="service" type="button" data-choice="${item.id}" data-text="${esc(item.texto)}" data-hint="${esc(item.dica)}" aria-haspopup="dialog" aria-label="${esc(item.titulo)}">
-            <span class="photo"><img src="assets/${image}.webp" width="${width}" height="${height}" alt="${alt}"${index>3?' loading="lazy"':''}></span>
+            <span class="photo"><img src="assets/${image}.webp" width="${width}" height="${height}" alt="${alt}"${index>3?' fetchpriority="low"':''}></span>
             <span class="caption">${esc(item.titulo)}<svg aria-hidden="true"><use href="#plus"/></svg></span>
           </button>
         </li>`;

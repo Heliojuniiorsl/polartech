@@ -86,15 +86,14 @@ h1 span{white-space:nowrap;color:var(--blue)}
 .circle svg{width:1.27rem;height:1.27rem;stroke-width:1.85}
 .circle:disabled{color:#93a1b5;border-color:#dee5ee}
 .circle:not(:disabled):hover{color:var(--blue);border-color:var(--blue);background:#f8fbff}
-#autoplay{color:var(--blue);background:#f3f8ff;border-color:#d4e4fc}
-#autoplay:hover{border-color:var(--blue)}
-#autoplay svg{width:1rem;height:1rem}
 .gallery{
   --count:4;--gap:clamp(1.15rem,1.7vw,1.75rem);
   list-style:none;display:flex;gap:var(--gap);overflow-x:auto;overscroll-behavior-x:contain;
   scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;
 }
 .gallery::-webkit-scrollbar{display:none}
+.gallery.loop{overflow:clip;scroll-snap-type:none;touch-action:pan-y pinch-zoom}
+.gallery.loop>li{will-change:transform}
 .gallery>li{flex:0 0 calc((100% - (var(--count) - 1)*var(--gap))/var(--count));scroll-snap-align:start;min-width:0}
 .service{width:100%;text-align:left;display:block;padding-bottom:3px;border-radius:.85rem;position:relative}
 .service:focus-visible{outline-offset:-4px}
@@ -291,7 +290,7 @@ dialog::backdrop{background:#05163085;backdrop-filter:blur(3px)}
 }
 @media(max-width:35rem){
   .brand{width:min(43vw,10.8rem)}
-  .gallery{--gap:.95rem;margin-right:-6.49%;scroll-padding-inline-end:5.75vw;padding-right:5.75vw}
+  .gallery{--gap:.95rem;margin-right:-6.49%}
   .gallery>li{flex-basis:min(79vw,20rem)}
   .photo{aspect-ratio:1.54}
   .caption{font-size:1.17rem}
@@ -335,10 +334,7 @@ dialog::backdrop{background:#05163085;backdrop-filter:blur(3px)}
 .nav{gap:clamp(1.15rem,2.45vw,2.55rem)}
 .lead h1{max-width:47%;overflow-wrap:anywhere}
 .lead h1 span{white-space:normal;display:inline-block;max-width:100%}
-.lead-actions{display:flex;align-items:center;gap:1.55rem;flex-wrap:wrap;max-width:48%}
-.lead-secondary{display:inline-flex;align-items:center;gap:.4rem;color:#253b56;font-weight:700;font-size:1rem;line-height:1.45;letter-spacing:-.02em}
-.lead-secondary svg{width:1rem;height:1rem;transform:rotate(90deg);stroke-width:2}
-.lead-secondary:hover{color:var(--blue);border-color:currentColor}
+.lead-actions{max-width:48%}
 .industrial{display:grid;grid-template-columns:1fr 1fr;background:#092142;color:white}
 .industrial-copy{display:flex;align-items:center;justify-content:flex-end;padding:clamp(3rem,5.8vw,6rem) 0}
 .industrial-copy>div{width:min(85%,39rem);padding-right:14%}
@@ -356,8 +352,6 @@ h1,.caption,.coverage p,.intro h2,.modal h2,.modal p,summary,.faq p,.industrial-
 @media(max-width:74rem){
  .industrial-copy>div{width:89%;padding-right:11%}
  .nav{gap:1.12rem}
- .lead-actions{gap:1.15rem}
- .lead-secondary{font-size:.93rem}
  .lead .btn{padding-inline:1.1rem}
 }
 @media(min-width:51.01rem) and (max-width:60rem){
@@ -366,7 +360,6 @@ h1,.caption,.coverage p,.intro h2,.modal h2,.modal p,summary,.faq p,.industrial-
  .contact{padding-inline:.75rem}
 }
 @media(max-width:60rem) and (min-width:44.01rem){
- .lead-secondary{display:none}
  .benefits{font-size:.77rem;gap:.7rem;margin-top:1.5rem}
  .benefits span{gap:.3rem}
  .benefits span+span{padding-left:.7rem}
@@ -397,7 +390,6 @@ h1,.caption,.coverage p,.intro h2,.modal h2,.modal p,summary,.faq p,.industrial-
  .benefits span+span{padding-left:2.5vw}
  .benefits svg{width:1.12rem;height:1.12rem}
  .lead{padding-top:2.15rem}
- .lead-secondary{display:none}
  .lead .btn{padding-inline:1.3rem}
 }
 @media(max-width:35rem){#company-field,#size-field,#city-field,#district-field{grid-column:1/-1}}
