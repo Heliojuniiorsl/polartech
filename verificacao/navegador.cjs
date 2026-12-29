@@ -1,5 +1,5 @@
 const {chromium}=require('playwright');
-const {mkdtempSync,cpSync,rmSync,readFileSync,existsSync}=require('node:fs');
+const {mkdtempSync,cpSync,rmSync,writeFileSync,readFileSync,existsSync}=require('node:fs');
 const {join}=require('node:path');
 const {tmpdir}=require('node:os');
 const {test}=require('node:test');
@@ -75,7 +75,7 @@ async function publicSite(browser,url,width){
   await page.fill('#notes','Pedido A & B + 20%');
   await page.click('#form [type=submit]');
   const initial=await page.inputValue('#message');
-  assert.match(initial,/Cassete[\s\S]*12.000 BTUs[\s\S]*Quantidade: 2/);
+  assert.match(initial,/Cassete[\s\S]*Quantidade: 2[\s\S]*12.000 BTUs/);
   const edited=initial+'\nObservação: teste #1';
   await page.fill('#message',edited);
   const destination=new URL(await page.getAttribute('#submit-whatsapp','href'));
@@ -189,7 +189,12 @@ async function rotation(browser,url) {
 async function editor(browser,local,tmp) {
   const first=await open(browser,local.url,390);
   const second=await open(browser,local.url,1440);
-  await second.waitForSelector('#editor input');
+  for(const admin of [first,second]){
+    await admin.fill('#email','editor');
+    await admin.fill('#password',local.secret);
+    await admin.click('#login button');
+    await admin.waitForSelector('#editor input');
+  }
   const category=label=>first.getByRole('button',{name:label,exact:true}).click();
   const fill=(label,value)=>first.locator('#editor').getByLabel(label).first().fill(value);
   await fill('Título','Teste local');
@@ -222,7 +227,7 @@ async function editor(browser,local,tmp) {
   await first.waitForFunction(()=>document.querySelector('#status').textContent.includes('neste computador'));
   const backup=join(tmp,'.recovery','conteudo-anterior.json');
   assert.ok(existsSync(backup));
-  assert.equal(readFileSync(backup,'utf8'),readFileSync('conteudo.json','utf8'));
+  assert.equal(readFileSync(backup,'utf8'),readFileSync('docs/conteudo.json','utf8'));
   const saved=await open(browser,local.origin,360);
   assert.match(await saved.innerText('#titulo'),/Teste local/);
   assert.ok(await saved.evaluate(()=>[...document.querySelectorAll('a[href^="https://wa.me"]')].every(el=>el.pathname==='/5561999990000')));
@@ -235,8 +240,10 @@ test('Interface responsiva e orçamentos sem envio',async t=>{
   const {start}=await import('../scripts/servidor.mjs');
   const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||undefined});
   const tmp=mkdtempSync(join(tmpdir(),'polartech-browser-'));
-  for (const part of ['docs','admin','conteudo.json']) cpSync(part,join(tmp,part),{recursive:true});
-  const local=await start(tmp);
+  cpSync('docs',join(tmp,'docs'),{recursive:true});
+  const secret=crypto.randomUUID();
+  writeFileSync(join(tmp,'.env'),'ADMIN_USER=editor\nADMIN_PASSWORD='+secret);
+  const local=await start(tmp);local.secret=secret;
   t.after(async()=>{await browser.close();local.server.close();rmSync(tmp,{recursive:true,force:true});});
   const url=process.env.SITE_URL||local.origin;
   for(const width of [360,390,768,900,1440,1500]) await t.test(width+' px',()=>publicSite(browser,url,width));

@@ -1,6 +1,6 @@
 # Painel online da PolarTech
 
-O repositório vem com a integração desativada. O editor local continua independente. A versão online usa [Supabase Auth](https://supabase.com/docs/guides/auth/passwords), [PostgreSQL com RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) e um processo Node atrás de HTTPS. Use um projeto e uma hospedagem que você administra.
+O repositório vem com a integração desativada. O painel público do Pages salva rascunhos no navegador. Este guia é para o editor separado com autenticação e publicação pelo banco. A versão online usa [Supabase Auth](https://supabase.com/docs/guides/auth/passwords), [PostgreSQL com RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) e um processo Node atrás de HTTPS. Use um projeto e uma hospedagem que você administra.
 
 ## 1. Preparar o banco e autorizar contas
 
@@ -39,7 +39,7 @@ Execute `npm run build` e `npm test`. Distribua o conteúdo atualizado de `docs/
 
 ## 3. Hospedar o editor fora do Pages
 
-Use uma aplicação Node.js 20 ou superior com uma única instância e terminação TLS. Implante o projeto versionado, com `admin/`, `docs/`, `src/`, `scripts/`, `conteudo.json`, `config.publica.json` e `package.json`. O comando de início dessa aplicação é `npm run online`. O comando `npm start` atende somente a edição local.
+Use uma aplicação Node.js 20.12 ou superior com uma única instância e terminação TLS. Implante o projeto versionado, com `docs/` (incluindo `docs/admin/`), `src/`, `scripts/`, `config.publica.json` e `package.json`. O comando de início dessa aplicação é `npm run online`. O comando `npm start` atende somente a edição local.
 
 | Variável de ambiente | Valor |
 | --- | --- |
@@ -53,10 +53,10 @@ Abra `/admin` na origem HTTPS pelo celular. O login usa o Supabase Auth. O naveg
 
 ## 4. Editar e verificar
 
-1. Entre com uma conta autorizada. Na primeira edição, o painel usa os textos de `conteudo.json`.
+1. Entre com uma conta autorizada. Na primeira edição, o painel usa os textos de `docs/conteudo.json`.
 2. Edite e confira **Ver prévia**. Use **Salvar rascunho** e confirme em uma janela anônima que a página pública permanece igual.
 3. Selecione **Publicar rascunho**, confirme e recarregue a página em outro navegador. Confira também a mensagem e o número do WhatsApp sem enviar o pedido.
 4. Teste o acesso anônimo e uma conta ausente da lista de administradores. Ambos devem ficar sem acesso ao editor e ao rascunho. Confira que uma versão aberta em outra aba não consegue sobrescrever uma mudança posterior.
 5. Em ambiente de teste, bloqueie a consulta pública pelo navegador e recarregue. O conteúdo estático, o formulário e os contatos devem continuar disponíveis.
 
-A publicação remota tem prioridade sobre a cópia estática quando há conexão. Ela não faz commit e não reescreve `conteudo.json`. Mantenha a versão estática atualizada, especialmente após trocar o WhatsApp. Para sincronizar, copie somente o objeto `dados` da linha `publicado` para `conteudo.json`, gere e redistribua a página. Para desligar a consulta remota, esvazie os dois campos públicos, gere e redistribua a página. Pare o servidor online se quiser desativar também o editor.
+A publicação remota tem prioridade sobre a cópia estática quando há conexão. Ela não faz commit e não reescreve `docs/conteudo.json`. Mantenha a versão estática atualizada, especialmente após trocar o WhatsApp. Para sincronizar, copie somente o objeto `dados` da linha `publicado` para `docs/conteudo.json`, gere e redistribua a página. Para desligar a consulta remota, esvazie os dois campos públicos, gere e redistribua a página. Pare o servidor online se quiser desativar também o editor.

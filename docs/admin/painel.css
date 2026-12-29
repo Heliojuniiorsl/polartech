@@ -45,3 +45,38 @@ button.remove{color:#a52d25;margin-bottom:.6rem}
  main,.lock{margin:1rem auto}
 }
 @media(max-width:900px){.editor{grid-template-columns:1fr}.preview{position:static}header span{display:none}main{margin:1.5rem auto}section{padding:1.1rem}header{font-size:.93rem}.title{gap:.4rem}}
+
+header .theme-switch{padding:0}
+header .theme-switch svg{width:1.25rem;height:1.25rem}
+header #logout{border:1px solid var(--line)}
+.actions{padding:0;background:none;gap:.2rem}
+#github,button.link-action,#download{color:var(--blue);background:#eaf2ff}
+#transfer{margin-bottom:1.25rem}
+#transfer p{max-width:80ch;margin:.7rem 0}
+#transfer h2,.field-title{font-size:1.2rem;letter-spacing:-.025em}
+.form-tools{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.form-tools button{font-size:.87rem;padding:.6rem}
+.form-tools a{font-weight:700;color:var(--blue);font-size:.94rem}
+.field-title{margin:1.45rem 0 .4rem}
+button.danger{color:#a82e26}
+.check{display:flex;gap:.5rem;align-items:center;margin:.7rem 0}
+.check input{width:1.05rem;height:1.05rem;accent-color:var(--blue)}
+.new-form{margin-bottom:1.15rem}
+.new-form summary{color:var(--blue);padding-top:0}
+.new-form summary:after{margin-right:.25rem}
+.question[open]{padding-bottom:.8rem}
+.question+.field{margin-top:1rem;margin-bottom:.5rem}
+.help+.field{margin-top:1rem}
+#auth-note:empty,#status:empty{display:none}
+#access{padding:2rem}
+#access h1{font-size:1.8rem}
+#access label span{color:var(--ink);font-weight:700}
+[data-theme=escuro] body{background:#071222}
+[data-theme=escuro] :is(header,section,.tools){background:var(--surface)}
+[data-theme=escuro] header img{padding:.3rem;background:#fff;border-radius:.35rem}
+[data-theme=escuro] :is(button:not(.btn),#categories button){color:var(--text)}
+[data-theme=escuro] :is(button:not(.btn):hover,button[aria-pressed=true]:not(.btn),#categories button[aria-pressed=true],#github,button.link-action,#download){color:var(--blue);background:#193450}
+[data-theme=escuro] :is(#status.error,#access #auth-note,button.danger,button.remove){color:#ffa799}
+[data-theme=escuro] #status{color:#88dfbe}
+[data-theme=escuro] .actions{background:transparent}
+@media(max-width:540px){.actions{gap:.1rem}.actions button:not(.btn){padding:.5rem;font-size:.85rem}#access{padding:1.3rem}header{gap:.45rem}}

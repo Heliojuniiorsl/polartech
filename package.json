@@ -5,10 +5,10 @@
   "description": "PolarTech • climatização e refrigeração residencial, comercial e industrial",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=20.12"
   },
   "scripts": {
-    "start": "node scripts/servidor.mjs --abrir",
+    "start": "node scripts/servidor.mjs",
     "online": "node scripts/online.mjs",
     "dev": "node scripts/servidor.mjs",
     "build": "node scripts/gerar.mjs",

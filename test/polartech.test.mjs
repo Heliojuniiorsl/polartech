@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync,existsSync,mkdtempSync,cpSync,rmSync} from 'node:fs';
+import {readFileSync,writeFileSync,existsSync,mkdtempSync,cpSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {render,readContent,root,normalize,indexPath} from '../src/render.mjs';
@@ -23,6 +23,23 @@ test('Página, âncoras e arquivos locais funcionam em subdiretório',()=>{
   assert.match(page,/id="size-field"/);
   assert.match(page,/id="company-field"/);
   assert.ok(!page.includes('{{'));
+});
+test('O editor e o gerador usam o mesmo modelo e validam campos personalizados',()=>{
+  const read=file=>readFileSync(join(root,file),'utf8').replaceAll('\r\n','\n');
+  assert.ok(read('src/modelo.html')===read('docs/admin/modelo.txt'));
+  const data=readContent();
+  const form=data.formularios.find(f=>f.id==='outro');
+  assert.ok(!form.campos.some(c=>c.id==='quantity'));
+  const item={id:'extra-consulta',tipo:'lista',nome:'Visita & data',opcoes:'Sim\nNão',obrigatorio:true};
+  form.campos.push(item);
+  form.nome='Teste </option><script>teste</script>';
+  assert.match(render(data),/Teste &lt;\/option&gt;&lt;script&gt;/);
+  assert.equal(normalize(data).formularios.find(f=>f.id==='outro').campos.at(-1).opcoes,item.opcoes);
+  assert.throws(()=>normalize({...data,formularios:[form,form]}));
+  for(const bad of [{id:'customer'},{tipo:'script'},{tipo:['texto']},{opcoes:''},{id:'extra-<>'}]){
+    assert.throws(()=>normalize({...data,formularios:[{...form,campos:[...form.campos.slice(0,-1),{...item,...bad}]}]}));
+  }
+  assert.deepEqual(normalize({...data,formularios:[]}).formularios,[]);
 });
 test('Perfis opcionais, links válidos e cartão industrial sincronizado',()=>{
   const data={...readContent(),instagram:'',facebook:'',tituloIndustrial:'Indústria & operação'};
@@ -51,15 +68,29 @@ test('Telefone, textos e limites do painel',()=>{
 });
 test('Acesso local, prévia, backup e persistência sem sobrescrever alterações de outra janela',async t=>{
   const tmp=mkdtempSync(join(tmpdir(),'polartech-'));
-  for(const part of ['admin','docs','conteudo.json'])cpSync(join(root,part),join(tmp,part),{recursive:true});
+  cpSync(join(root,'docs'),join(tmp,'docs'),{recursive:true});
   const {origin,server,url}=await start(tmp);
   t.after(()=>{server.close();rmSync(tmp,{recursive:true,force:true})});
+  let cookie='';
   const request=async (name,body,source=origin)=>fetch(origin+'/api/'+name,{
-    headers:{origin:source,authorization:'Bearer '+url.split('#')[1],'content-type':'application/json'},
+    headers:{origin:source,cookie,'content-type':'application/json'},
     method:body?'POST':'GET',body:body?JSON.stringify(body):undefined});
-  for(const part of ['/','/admin','/admin/painel.css','/admin/painel.js','/assets/polartech.webp'])assert.equal((await fetch(origin+part)).status,200);
-  assert.equal((await fetch(origin+'/api/content')).status,403);
-  assert.equal((await fetch(origin+'/conteudo.json')).status,404);
+  assert.equal(url,origin+'/admin');
+  for(const part of ['/','/admin','/admin/','/admin/painel.css','/admin/painel.js','/assets/polartech.webp'])assert.equal((await fetch(origin+part)).status,200);
+  assert.equal((await request('content')).status,503);
+  for (const part of ['/conteudo.json','/.env','/.env.example','/admin/.env','/.recovery/conteudo-anterior.json'])assert.equal((await fetch(origin+part)).status,404);
+  const username='teste';
+  const password=crypto.randomUUID()+'#teste';
+  writeFileSync(join(tmp,'.env'),'ADMIN_USER='+username+'\nADMIN_PASSWORD="'+password+'"');
+  assert.equal((await request('content')).status,401);
+  assert.equal((await request('preview',{})).status,401);
+  assert.equal((await request('login',{username,password:'incorreta'})).status,401);
+  assert.equal((await request('login',{username,password},'https://example.org')).status,403);
+  const login=await request('login',{username,password});
+  assert.equal(login.status,200);
+  assert.match(login.headers.get('set-cookie'),/HttpOnly; SameSite=Strict/);
+  cookie=login.headers.get('set-cookie').split(';')[0];
+  assert.ok(!(await login.text()).includes(password));
   const result=await (await request('content')).json();
   result.data.chamada='Teste de instalação';
   result.data.regiao='Cidade de teste';
@@ -72,4 +103,9 @@ test('Acesso local, prévia, backup e persistência sem sobrescrever alteraçõe
   assert.match(await (await fetch(origin)).text(),/Teste de instalação/);
   assert.equal((await request('content',result)).status,409);
   assert.ok(existsSync(join(tmp,'.recovery','conteudo-anterior.json')));
+  await request('logout',{});
+  assert.equal((await request('content')).status,401);
+  cookie=(await request('login',{username,password})).headers.get('set-cookie').split(';')[0];
+  writeFileSync(join(tmp,'.env'),'ADMIN_USER='+username+'\nADMIN_PASSWORD="'+crypto.randomUUID()+'"');
+  assert.equal((await request('content')).status,401);
 });

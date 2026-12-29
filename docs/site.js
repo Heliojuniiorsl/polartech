@@ -205,62 +205,105 @@ const area = $('area');
 const city = $('city');
 const district = $('district');
 const fields = [equipment, quantity, capacity, need, building, company, size, nameField, area, city, district, notes];
-const defaults = Object.fromEntries(fields.map(el => [el.id, el.value]));
-let selectedService;
-let lastService;
-// Cada pedido fica só na memória desta página.
-const drafts = new Map();
-const messages = new Map();
+const defaults=Object.fromEntries(fields.map(el=>[el.id,el.value]));
+const labels=Object.fromEntries(fields.map(el=>[el.id,el.labels[0].firstChild.textContent.trim()]));
+const drafts=new Map();
+const messages=new Map();
+let activeFields=[], lastService, selectedService, started=false;
+for(const type of ['input','change','click'])form.addEventListener(type,()=>{started=true;});
+const hasService=id=>[...service.options].some(o=>o.value===id);
+const model=()=>service.selectedOptions[0]?.dataset.model;
+
+function extraField(def) {
+  const box=document.createElement('div');
+  box.className='field wide extra';
+  const label=document.createElement('label');
+  label.htmlFor=def.id;
+  const el=document.createElement(def.tipo==='lista'?'select':def.tipo==='descricao'?'textarea':'input');
+  el.id=el.name=def.id;
+  if(def.tipo==='lista') {
+    el.add(new Option('Selecione',''));
+    for(const value of def.opcoes.split('\n'))el.add(new Option(value,value));
+  } else {
+    if(el.tagName==='INPUT')el.type=({numero:'number',telefone:'tel',email:'email',data:'date'})[def.tipo]||'text';
+    if(def.tipo==='numero')el.step='any';
+    el.maxLength=def.tipo==='descricao'?480:120;
+  }
+  box.append(label,el);
+  form.querySelector('.form-bottom').before(box);
+  return el;
+}
+
 function updateRequired() {
-  notes.required = service.value==='outro' || (!need.disabled && need.value==='Outro');
-  $('optional').hidden = notes.required;
+  const entry=activeFields.find(f=>f.el===notes);
+  if(!entry)return;
+  notes.required=entry.obrigatorio || (!need.disabled && need.value==='Outro');
+  notes.labels[0].querySelector('span').hidden=notes.required;
   notes.setCustomValidity('');
 }
 need.addEventListener('change',updateRequired);
+form.addEventListener('input',event=>event.target.setCustomValidity(''));
 
-function configureForm() {
-  const entry=services[service.value];
-  const isAir=entry.equipment===airOptions;
-  const industrial=service.value==='industrial';
-  const other=service.value==='outro';
-  if (lastService!==service.value) {
-    if (lastService) drafts.set(lastService,Object.fromEntries(fields.map(el=>[el.id,el.value])));
-    const draft=drafts.get(service.value);
-    equipment.replaceChildren(...entry.equipment.map(name => new Option(name,name)));
-    for (const option of building.options) {
-      option.hidden=industrial && ['Casa','Apartamento','Escritório'].includes(option.value);
-      option.disabled=!option.value || option.hidden;
-    }
-    for (const field of fields) {
-      field.setCustomValidity('');
-      field.value=draft?.[field.id] ?? (field===equipment ? entry.equipment[0] : defaults[field.id]);
-    }
-    lastService=service.value;
+function configureForm(force=false) {
+  const choice=service.selectedOptions[0];
+  form.hidden=!choice;
+  if(!choice || (!force && lastService===choice.value))return;
+  if(lastService)drafts.set(lastService,new Map(activeFields.map(({el})=>[el.id,el.value])));
+  const draft=drafts.get(choice.value);
+  const entry=services[model()];
+  const industrial=model()==='industrial';
+  form.querySelectorAll('.extra').forEach(el=>el.remove());
+  equipment.replaceChildren(...entry.equipment.map(name=>new Option(name,name)));
+  for(const option of building.options) {
+    option.hidden=industrial && ['Casa','Apartamento','Escritório'].includes(option.value);
+    option.disabled=!option.value || option.hidden;
   }
-  for (const [field,visible] of [
-    [capacity,isAir], [need,!isAir && !other && !industrial], [company,industrial],
-    [size,industrial], [quantity,!industrial && !other], [equipment,!other], [area,!industrial],
-    [city,industrial], [district,industrial]
-  ]) {
-    $(field.id+'-field').hidden=!visible;
-    field.disabled=!visible;
+  for(const field of fields) {
+    field.disabled=true;
+    field.setCustomValidity('');
+    field.value=field===equipment?entry.equipment[0]:defaults[field.id];
+    $(field.id+'-field').hidden=true;
   }
-  $('equipment-label').textContent=industrial?'Tipo de sistema':isAir?'Modelo do aparelho':'Equipamento';
-  nameField.labels[0].textContent=industrial?'Nome do responsável':'Seu nome';
+  activeFields=JSON.parse(choice.dataset.fields).map(def=>{
+    const el=def.tipo?extraField(def):$(def.id);
+    const box=el.closest('.field');
+    box.hidden=false;
+    box.classList.toggle('wide',Boolean(def.tipo)||el===notes||(el===nameField&&industrial)||(el===building&&model()==='outro'));
+    form.querySelector('.form-bottom').before(box);
+    el.disabled=false;
+    el.required=def.obrigatorio;
+    if(draft?.has(el.id))el.value=draft.get(el.id);
+    const optional=document.createElement('span');
+    optional.textContent=' (opcional)';
+    optional.hidden=el.required;
+    el.labels[0].replaceChildren(def.nome,optional);
+    return {...def,el};
+  });
   nameField.placeholder=industrial?'Responsável pelo pedido':'Nome';
-  $('customer-field').classList.toggle('wide',industrial);
-  $('building-field').classList.toggle('wide',other);
   notes.placeholder=entry.placeholder;
+  lastService=service.value;
   adjustButtons();
   updateRequired();
 }
-configureForm();
-service.addEventListener('change',configureForm);
-window.addEventListener('pageshow', () => {configureForm(); currentSection(); measureGallery();});
+function refreshForms() {
+  const industrial=$('industrial-cta');
+  const direct=!hasService('industrial');
+  industrial.href=direct?'https://wa.me/'+phone()+'?text='+encodeURIComponent('Olá, PolarTech! Gostaria de solicitar uma avaliação industrial.'):'#orcamento';
+  industrial.target=direct?'_blank':'_self';
+  industrial.rel='noopener noreferrer';
+  if(started && lastService && hasService(lastService)) service.value=lastService;
+  configureForm(true);
+}
+refreshForms();
+service.addEventListener('change',()=>configureForm());
+window.addEventListener('pageshow',()=>{configureForm(); currentSection(); measureGallery();});
 
 document.querySelectorAll('[data-choice]').forEach(card => {
   card.addEventListener('click', () => {
     selectedService = card.dataset.choice;
+    $('choose').hidden=!hasService(selectedService);
+    $('direct-choice').hidden=hasService(selectedService);
+    if ($('choose').hidden) $('direct-choice').href='https://wa.me/'+phone()+'?text='+encodeURIComponent('Olá, PolarTech! Gostaria de um orçamento para '+card.getAttribute('aria-label')+'.');
     $('detail-photo').src=card.querySelector('img').src;
     $('detail-photo').alt=card.querySelector('img').alt;
     $('detail-title').textContent=card.querySelector('.caption').textContent.trim();
@@ -272,6 +315,7 @@ document.querySelectorAll('[data-choice]').forEach(card => {
   });
 });
 $('choose').addEventListener('click', () => {
+  started=true;
   detail.close();
   service.value=selectedService;
   configureForm();
@@ -280,11 +324,13 @@ $('choose').addEventListener('click', () => {
   service.focus({preventScroll:true});
 });
 $('industrial-cta').addEventListener('click',()=>{
+  if (!hasService('industrial'))return;
+  started=true;
   service.value='industrial';
   configureForm();
 });
 $('start-quote').addEventListener('click', () => {
-  service.value='instalacao';
+  service.value=service.options[0]?.value||'';
   configureForm();
 });
 document.querySelectorAll('dialog').forEach(d => {
@@ -306,29 +352,22 @@ $('add').addEventListener('click',()=>adjustQuantity(1));
 $('remove').addEventListener('click',()=>adjustQuantity(-1));
 adjustButtons();
 
-[nameField,area,city,district,notes].forEach(field=>{
-  field.addEventListener('input',()=>field.setCustomValidity(''));
-});
 function composeMessage() {
+  const industrial=model()==='industrial';
+  const person=activeFields.find(f=>f.el===nameField);
+  const personal=person && ['Seu nome','Nome do responsável'].includes(person.nome) && nameField.value.trim();
   const lines=[
-    'Olá, PolarTech! Meu nome é '+nameField.value.trim()+'. Gostaria de solicitar um orçamento.',
-    '',
-    'Serviço: '+service.selectedOptions[0].textContent
+    'Olá, PolarTech! '+(personal?'Meu nome é '+personal+'. ':'')+'Gostaria de solicitar um orçamento.',
+    '', 'Serviço: '+service.selectedOptions[0].textContent
   ];
-  if (service.value==='industrial') {
-    lines.push('Sistema: '+equipment.value);
-    if (company.value.trim()) lines.push('Empresa: '+company.value.trim());
-    if (size.value) lines.push('Área aproximada: '+Number(size.value).toLocaleString('pt-BR')+' m²');
-  } else if(service.value!=='outro') {
-    lines.push('Equipamento: '+equipment.value);
+  const short={equipment:industrial?'Sistema':'Equipamento',size:'Área aproximada',capacity:'Capacidade',building:'Imóvel',area:'Local',notes:'Detalhes'};
+  for(const {el,nome} of activeFields) {
+    if((el===nameField&&personal)||!el.value.trim())continue;
+    const standard=nome===labels[el.id] || (el===equipment&&['Modelo do aparelho','Tipo de sistema'].includes(nome));
+    const label=standard?(short[el.id]||nome):nome;
+    const value=el===size?Number(el.value).toLocaleString('pt-BR')+' m²':el.value.trim();
+    lines.push(label+': '+value);
   }
-  if (!capacity.disabled) lines.push('Capacidade: '+capacity.value);
-  if (!need.disabled) lines.push('Tipo de serviço: '+need.value);
-  if(!quantity.disabled) lines.push('Quantidade: '+quantity.value);
-  lines.push('Imóvel: '+building.value);
-  if (service.value==='industrial') lines.push('Cidade: '+city.value.trim(),'Bairro: '+district.value.trim());
-  else lines.push('Local: '+area.value.trim());
-  if (notes.value.trim()) lines.push('', 'Detalhes: '+notes.value.trim());
   return lines.join('\n');
 }
 const copyButton=$('copy-message');
@@ -352,7 +391,7 @@ function updateLink() {
 message.addEventListener('input',updateLink);
 form.addEventListener('submit', e=>{
   e.preventDefault();
-  for (const field of [nameField,area,city,district,notes]) {
+  for (const {el:field} of activeFields) {
     if (!field.disabled && field.required && !field.value.trim()) {
       field.setCustomValidity('Preencha este campo sem usar apenas espaços.');
     }
@@ -391,7 +430,7 @@ form.querySelector('button[type=submit]').disabled=false;
 $('year').textContent=String(new Date().getFullYear());
 
 const remote=document.querySelector('meta[name="polartech"]');
-if (remote && location.protocol!=='file:') {
-  import('./publicado.mjs').then(mod=>mod.loadPublished(remote.content,remote.dataset.key))
+if (location.protocol.startsWith('http') && (remote || location.hostname.endsWith('.github.io') || location.pathname.startsWith('/polartech/'))) {
+  import('./publicado.mjs').then(mod=>mod.loadPublished(remote?.content,remote?.dataset.key,refreshForms))
     .catch(()=>console.warn('Conteúdo remoto indisponível. Mantida a versão estática.'));
 }

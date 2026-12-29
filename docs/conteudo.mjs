@@ -1,3 +1,4 @@
+import {validateForms} from './formularios.mjs';
 const photos = {
   instalacao: ['instalacao','Técnico posicionando um split na parede'],
   manutencao: ['manutencao','Manômetros conectados à unidade externa do ar-condicionado'],
@@ -70,11 +71,16 @@ export function normalize(data) {
   valid.duvidas=data.duvidas.map(item=>({
     pergunta:str(item?.pergunta,'Pergunta',150),resposta:str(item?.resposta,'Resposta',550)
   }));
+  valid.formularios=validateForms(data);
+  valid.tituloOrcamento=str(data.tituloOrcamento??"Solicite seu orçamento","Título do orçamento",90);
+  valid.tituloServicos=str(data.tituloServicos??"Nossos serviços","Título dos serviços",60);
+  valid.tema=["claro","escuro","sistema"].includes(data.tema)?data.tema:"claro";
   return valid;
 }
 
 export function fields(x) {
   const values=Object.fromEntries(Object.entries(x).filter(([,v])=>typeof v==='string').map(([k,v])=>[k,esc(v)]));
+  values.formularios=x.formularios.map(f=>`<option value="${f.id}" data-model="${f.modelo}" data-fields="${esc(JSON.stringify(f.campos))}">${esc(f.nome)}</option>`).join('\n');
   values.telefone=x.whatsapp.replace(/^55(\d\d)(\d{5})(\d{4})$/, '($1) $2-$3');
   values.atendimento=[x.regiao,x.horario].some(Boolean)
     ? '<div class="coverage">'+[x.regiao,x.horario].filter(Boolean).map(v=>'<p>'+esc(v)+'</p>').join('')+'</div>' : '';
@@ -93,4 +99,23 @@ export function fields(x) {
     return `<a href="${esc(x[id])}" target="_blank" rel="noopener noreferrer" aria-label="PolarTech no ${name}">${label}</a>`;
   }).join('');
   return values;
+}
+
+export function renderPage(layout,data,config=null) {
+  const x=normalize(data);
+  const values=fields(x);
+  values.remoto=config ? '\n  <meta name="polartech" content="'+esc(config.url)+'" data-key="'+esc(config.key)+'">' : '';
+  values.cards=catalog(x).map((item,index)=>{
+    const [image,alt,width=764,height=508]=item.photo;
+    return `<li>
+          <button class="service" type="button" data-choice="${item.id}" data-text="${esc(item.texto)}" data-hint="${esc(item.dica)}" aria-haspopup="dialog" aria-label="${esc(item.titulo)}">
+            <span class="photo"><img src="assets/${image}.webp" width="${width}" height="${height}" alt="${alt}"${index>3?' fetchpriority="low"':''}></span>
+            <span class="caption">${esc(item.titulo)}<svg aria-hidden="true"><use href="#plus"/></svg></span>
+          </button>
+        </li>`;
+  }).join('\n        ');
+  return layout.replace(/{{(\w+)}}/g,(_,key)=>{
+    if(!Object.hasOwn(values,key)) throw new Error('Campo ausente no modelo: '+key);
+    return values[key];
+  });
 }

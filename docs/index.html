@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-default-theme="claro">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -15,8 +15,9 @@
   <link rel="icon" type="image/svg+xml" href="assets/floco.svg">
   <link rel="preload" href="assets/dm-sans-bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="estilo.css?v=4">
-  <script defer src="site.js?v=4"></script>
+  <script src="tema.js"></script>
+  <link rel="stylesheet" href="estilo.css?v=5">
+  <script defer src="site.js?v=5"></script>
 </head>
 <body data-whatsapp="5561999544753">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -56,9 +57,12 @@
         <a href="#orcamento">Orçamento</a>
         <a href="#duvidas">Dúvidas</a>
       </nav>
+      <div class="top-actions">
+        <button type="button" class="theme-switch" aria-label="Alternar tema"></button>
       <a class="contact btn" href="https://wa.me/5561999544753?text=Ol%C3%A1%2C%20PolarTech%21%20Gostaria%20de%20falar%20com%20a%20equipe." target="_blank" rel="noopener noreferrer" aria-label="Falar com a PolarTech pelo WhatsApp">
         <svg aria-hidden="true"><use href="#whatsapp"/></svg><span>WhatsApp</span>
       </a>
+      </div>
       <button class="nav-trigger" aria-controls="nav" aria-expanded="false" aria-label="Abrir menu" type="button">
         <svg aria-hidden="true"><use href="#menu"/></svg>
       </button>
@@ -163,20 +167,14 @@
           <div class="field wide">
             <label for="service">De qual serviço você precisa?</label>
             <select id="service" name="service" required>
-              <optgroup label="Ar-condicionado">
-                <option value="instalacao">Instalação de ar-condicionado</option>
-                <option value="manutencao">Manutenção de ar-condicionado</option>
-                <option value="limpeza">Higienização de ar-condicionado</option>
-              </optgroup>
-              <optgroup label="Indústria">
-                <option value="industrial">Instalação industrial</option>
-              </optgroup>
-              <optgroup label="Refrigeração em geral">
-                <option value="comercial">Refrigeração comercial</option>
-                <option value="domestica">Geladeiras e freezers</option>
-                <option value="camara">Câmaras frias</option>
-                <option value="outro">Outro serviço de refrigeração</option>
-              </optgroup>
+              <option value="instalacao" data-model="instalacao" data-fields="[{&quot;id&quot;:&quot;equipment&quot;,&quot;nome&quot;:&quot;Modelo do aparelho&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;quantity&quot;,&quot;nome&quot;:&quot;Quantidade&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;capacity&quot;,&quot;nome&quot;:&quot;Capacidade (BTUs)&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;building&quot;,&quot;nome&quot;:&quot;Tipo de imóvel&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;customer&quot;,&quot;nome&quot;:&quot;Seu nome&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;area&quot;,&quot;nome&quot;:&quot;Cidade e bairro&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;notes&quot;,&quot;nome&quot;:&quot;Detalhes do serviço&quot;,&quot;obrigatorio&quot;:false}]">Instalação de ar-condicionado</option>
+<option value="manutencao" data-model="manutencao" data-fields="[{&quot;id&quot;:&quot;equipment&quot;,&quot;nome&quot;:&quot;Modelo do aparelho&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;quantity&quot;,&quot;nome&quot;:&quot;Quantidade&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;capacity&quot;,&quot;nome&quot;:&quot;Capacidade (BTUs)&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;building&quot;,&quot;nome&quot;:&quot;Tipo de imóvel&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;customer&quot;,&quot;nome&quot;:&quot;Seu nome&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;area&quot;,&quot;nome&quot;:&quot;Cidade e bairro&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;notes&quot;,&quot;nome&quot;:&quot;Detalhes do serviço&quot;,&quot;obrigatorio&quot;:false}]">Manutenção de ar-condicionado</option>
+<option value="limpeza" data-model="limpeza" data-fields="[{&quot;id&quot;:&quot;equipment&quot;,&quot;nome&quot;:&quot;Modelo do aparelho&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;quantity&quot;,&quot;nome&quot;:&quot;Quantidade&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;capacity&quot;,&quot;nome&quot;:&quot;Capacidade (BTUs)&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;building&quot;,&quot;nome&quot;:&quot;Tipo de imóvel&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;customer&quot;,&quot;nome&quot;:&quot;Seu nome&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;area&quot;,&quot;nome&quot;:&quot;Cidade e bairro&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;notes&quot;,&quot;nome&quot;:&quot;Detalhes do serviço&quot;,&quot;obrigatorio&quot;:false}]">Higienização de ar-condicionado</option>
+<option value="industrial" data-model="industrial" data-fields="[{&quot;id&quot;:&quot;equipment&quot;,&quot;nome&quot;:&quot;Tipo de sistema&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;company&quot;,&quot;nome&quot;:&quot;Empresa&quot;,&quot;obrigatorio&quot;:false},{&quot;id&quot;:&quot;size&quot;,&quot;nome&quot;:&quot;Área aproximada em m²&quot;,&quot;obrigatorio&quot;:false},{&quot;id&quot;:&quot;building&quot;,&quot;nome&quot;:&quot;Tipo de imóvel&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;customer&quot;,&quot;nome&quot;:&quot;Nome do responsável&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;city&quot;,&quot;nome&quot;:&quot;Cidade&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;district&quot;,&quot;nome&quot;:&quot;Bairro&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;notes&quot;,&quot;nome&quot;:&quot;Detalhes do serviço&quot;,&quot;obrigatorio&quot;:false}]">Instalação industrial</option>
+<option value="comercial" data-model="comercial" data-fields="[{&quot;id&quot;:&quot;equipment&quot;,&quot;nome&quot;:&quot;Equipamento&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;quantity&quot;,&quot;nome&quot;:&quot;Quantidade&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;need&quot;,&quot;nome&quot;:&quot;Tipo de serviço&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;building&quot;,&quot;nome&quot;:&quot;Tipo de imóvel&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;customer&quot;,&quot;nome&quot;:&quot;Seu nome&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;area&quot;,&quot;nome&quot;:&quot;Cidade e bairro&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;notes&quot;,&quot;nome&quot;:&quot;Detalhes do serviço&quot;,&quot;obrigatorio&quot;:false}]">Refrigeração comercial</option>
+<option value="domestica" data-model="domestica" data-fields="[{&quot;id&quot;:&quot;equipment&quot;,&quot;nome&quot;:&quot;Equipamento&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;quantity&quot;,&quot;nome&quot;:&quot;Quantidade&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;need&quot;,&quot;nome&quot;:&quot;Tipo de serviço&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;building&quot;,&quot;nome&quot;:&quot;Tipo de imóvel&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;customer&quot;,&quot;nome&quot;:&quot;Seu nome&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;area&quot;,&quot;nome&quot;:&quot;Cidade e bairro&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;notes&quot;,&quot;nome&quot;:&quot;Detalhes do serviço&quot;,&quot;obrigatorio&quot;:false}]">Geladeiras e freezers</option>
+<option value="camara" data-model="camara" data-fields="[{&quot;id&quot;:&quot;equipment&quot;,&quot;nome&quot;:&quot;Equipamento&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;quantity&quot;,&quot;nome&quot;:&quot;Quantidade&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;need&quot;,&quot;nome&quot;:&quot;Tipo de serviço&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;building&quot;,&quot;nome&quot;:&quot;Tipo de imóvel&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;customer&quot;,&quot;nome&quot;:&quot;Seu nome&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;area&quot;,&quot;nome&quot;:&quot;Cidade e bairro&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;notes&quot;,&quot;nome&quot;:&quot;Detalhes do serviço&quot;,&quot;obrigatorio&quot;:false}]">Câmaras frias</option>
+<option value="outro" data-model="outro" data-fields="[{&quot;id&quot;:&quot;building&quot;,&quot;nome&quot;:&quot;Tipo de imóvel&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;customer&quot;,&quot;nome&quot;:&quot;Seu nome&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;area&quot;,&quot;nome&quot;:&quot;Cidade e bairro&quot;,&quot;obrigatorio&quot;:true},{&quot;id&quot;:&quot;notes&quot;,&quot;nome&quot;:&quot;Detalhes do serviço&quot;,&quot;obrigatorio&quot;:true}]">Outro serviço de refrigeração</option>
             </select>
           </div>
           <div class="field" id="equipment-field">
@@ -240,7 +238,7 @@
             <label for="district">Bairro</label>
             <input id="district" name="district" maxlength="65" autocomplete="section-industrial address-level3" required disabled>
           </div>
-          <div class="field wide">
+          <div class="field wide" id="notes-field">
             <label for="notes">Detalhes do serviço <span id="optional">(opcional)</span></label>
             <textarea id="notes" name="notes" maxlength="480" rows="3" placeholder="O aparelho já foi comprado? Há tubulação no local?"></textarea>
           </div>
@@ -317,6 +315,7 @@
         <h2 id="detail-title"></h2>
         <p id="detail-text"></p>
         <p id="detail-hint"></p>
+        <a class="btn primary" id="direct-choice" hidden target="_blank" rel="noopener noreferrer">Falar pelo WhatsApp</a>
         <button class="btn primary" id="choose" type="button"><svg aria-hidden="true"><use href="#document"/></svg>Solicitar orçamento</button>
       </div>
     </div>
@@ -326,7 +325,7 @@
       <button class="circle dismiss" type="button" aria-label="Fechar e editar" data-close><svg aria-hidden="true"><use href="#x"/></svg></button>
       <h2 id="review-title">Confira seu pedido</h2>
       <p>Você pode editar o texto abaixo. O envio só acontece quando você confirmar no WhatsApp.</p>
-      <textarea class="message" id="message" aria-label="Mensagem para o WhatsApp" dir="auto" rows="9" maxlength="1800" required></textarea>
+      <textarea class="message" id="message" aria-label="Mensagem para o WhatsApp" dir="auto" rows="9" maxlength="12000" required></textarea>
       <div class="edit-row">
         <button type="button" data-close>Voltar ao formulário</button>
         <button id="copy-message" type="button"><svg aria-hidden="true"><use href="#copy"/></svg><span>Copiar mensagem</span></button>

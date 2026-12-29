@@ -1,51 +1,40 @@
 # PolarTech Refrigeração Comercial
 
-[Prévia no GitHub Pages](https://heliojuniiorsl.github.io/polartech/) · [Como ativar o painel online](supabase/CONFIGURACAO.md)
+[Site](https://heliojuniiorsl.github.io/polartech/) · [Abrir o painel](https://heliojuniiorsl.github.io/polartech/admin/) · [Integração opcional com Supabase](supabase/CONFIGURACAO.md)
 
-O site monta orçamentos de ar-condicionado, refrigeração e instalação industrial. Cada serviço conserva seu próprio formulário na memória da aba. Quem pede o orçamento pode revisar, editar, copiar e abrir o texto no WhatsApp. O envio depende da confirmação na conversa. O site não grava pedidos no banco nem envia dados ao servidor da PolarTech.
+O visitante escolhe o serviço, preenche o orçamento, confere a mensagem e decide se quer enviá-la no WhatsApp. As respostas ficam na memória da aba e não entram no arquivo de configuração.
 
-## Editar no computador
+## Editar no GitHub Pages
 
-1. Para ver a página sem servidor, abra `docs/index.html`. Para editar, no Windows dê dois cliques em **ABRIR-PAINEL.bat**. O atalho procura o Node.js no sistema e também reconhece o ambiente local do Codex.
-2. Com [Node.js 20 ou superior](https://nodejs.org/) e npm, também é possível executar `npm start`. Não há dependências de produção para instalar. Mantenha o terminal aberto e use o link privado que ele exibe. A chave temporária muda quando o editor é reiniciado.
-3. Altere os textos, o contato, o catálogo, a seção industrial ou as dúvidas. Confira a prévia para celular e tela ampla. **Salvar alterações** atualiza somente `conteudo.json` e `docs/index.html` neste computador.
-4. Use Ctrl+C para fechar o servidor. Para recuperar a edição anterior, feche o painel, guarde uma cópia do conteúdo atual, copie `.recovery/conteudo-anterior.json` sobre `conteudo.json` e execute `npm run build`.
+1. Abra **[Administração](https://heliojuniiorsl.github.io/polartech/admin/)**. O painel é público e abre sem login. **Salvar rascunho** guarda as edições apenas neste navegador e dispositivo. Exporte uma cópia antes de limpar os dados de navegação.
+2. Em **Início**, edite títulos, apresentação, botão e tema padrão. Cada visitante pode escolher outro tema. O painel tem seu próprio seletor de tema, independente do site.
+3. Em **Formulários**, abra **Adicionar formulário**, selecione um modelo e dê um nome. Edite os campos, defina os obrigatórios, altere a ordem ou remova itens. O primeiro formulário abre por padrão. Ao remover o formulário original de um serviço, o cartão passa a oferecer contato direto pelo WhatsApp. Se remover todos, o orçamento fica disponível pelo contato direto.
+4. Em **Contato**, preencha o WhatsApp e as redes. Use “Prévia” para exibir uma amostra de cada rede ou deixe o campo vazio para ocultá-la. **Serviços**, **Industrial** e **Dúvidas** controlam os demais textos e perguntas.
+5. Confira a prévia, salve e use **Publicar no GitHub → Baixar conteudo.json**. Clique em **Abrir envio no GitHub** e substitua **docs/conteudo.json** na branch **main** mantendo o nome exato. Revise o arquivo e confirme com uma conta que tenha acesso de escrita. Acompanhe a [publicação](https://github.com/Heliojuniiorsl/polartech/actions) e recarregue o site.
+6. **Importar arquivo** traz uma cópia exportada para o painel. **Restaurar site publicado** descarta o rascunho deste navegador e recupera o conteúdo atual do site.
 
-Se outra janela salvou uma edição, copie as alterações pendentes e recarregue antes de aplicá-las à versão nova. O painel bloqueia a gravação de uma versão antiga.
+Tudo em **docs/** é público. Não coloque senhas, tokens ou dados de clientes no painel nem no repositório. O [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) entrega arquivos estáticos. O navegador carrega o JSON público e conserva a versão embutida em **docs/index.html** se a consulta falhar. Ao editar o projeto local após uma publicação pelo painel, sincronize o repositório antes de gerar o HTML.
 
-Na aba **Contato**, use “Prévia” nos campos Instagram e Facebook para abrir amostras locais no rodapé. Para direcionar visitantes às redes oficiais, substitua esse texto pelo @ do Instagram e pela URL da página do Facebook. Um campo vazio oculta o respectivo botão. A aba **Industrial** controla a seção e o cartão correspondente em **Nossos serviços**.
+## Login opcional no servidor local
 
-## Atualizar a prévia
+Com Node.js 20.12 ou superior, copie **.env.example** para **.env** na raiz se o arquivo ainda não existir. Preencha **ADMIN_USER** e **ADMIN_PASSWORD** entre aspas. Execute `node scripts/servidor.mjs` e abra [o painel local](http://127.0.0.1:3000/admin). Não há dependências de produção para instalar. A edição local exige credenciais preenchidas. O arquivo privado fica fora do Git e não controla o painel do Pages.
 
-A origem do Pages é a pasta `/docs` da branch `main`. Depois de editar o conteúdo local, revise e envie os dois arquivos gerados pelo painel.
+**Salvar alterações** atualiza **docs/conteudo.json** e **docs/index.html** no computador. Para recuperar a versão anterior, encerre o servidor, guarde uma cópia da edição atual, copie **.recovery/conteudo-anterior.json** sobre **docs/conteudo.json** e execute `npm run build`.
+
+## Atualizar o projeto
+
+Altere **src/modelo.html** para editar a estrutura. **docs/conteudo.mjs** e **docs/formularios.mjs** validam os dados e geram a página. O comando de geração também sincroniza o modelo da prévia em **docs/admin/modelo.txt**.
 
 ```sh
 npm run build
 npm test
-git diff -- conteudo.json docs/index.html
-git add conteudo.json docs/index.html
+git diff -- docs/
+git add docs/conteudo.json docs/index.html docs/admin/modelo.txt
 git commit -m "Atualiza conteúdo da PolarTech"
 git push origin main
 ```
 
-Confira o fluxo de publicação em [Actions](https://github.com/Heliojuniiorsl/polartech/actions) e abra a prévia. O repositório é público. Não inclua credenciais nem dados de clientes. O Pages oferece apenas os arquivos estáticos de `docs/`. O painel, scripts e SQL ficam fora da prévia.
-
-**Uso comercial.** A prévia está marcada com `noindex`. Os [limites do GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) restringem o uso para operar negócios online e realizar transações sensíveis. Para a operação comercial, escolha hospedagem HTTPS apropriada, remova a meta de prévia `noindex` de `src/modelo.html` e gere o site novamente. Hospede a administração em uma aplicação Node separada do Pages.
-
-## Onde alterar o código
-
-| Arquivo | Função |
-| --- | --- |
-| `conteudo.json` | Textos e número do WhatsApp da versão estática |
-| `src/modelo.html` e `src/render.mjs` | Modelo e geração da página |
-| `docs/conteudo.mjs` | Validação e preparação dos campos compartilhadas entre Node e navegador |
-| `docs/site.js` e `docs/estilo.css` | Interações, orçamento e aparência |
-| `docs/publicado.mjs` | Leitura opcional da versão publicada no Supabase |
-| `admin/` | Interface dos editores local e online |
-| `scripts/servidor.mjs` e `scripts/online.mjs` | Servidores independentes para edição local e online |
-| `config.publica.json` e `supabase/` | Configuração pública vazia, migração e instruções |
-
-A geração substitui `docs/index.html`. Altere o modelo ou o conteúdo na origem. As imagens do pacote são ilustrativas. A licença da fonte local está em `docs/assets/licenca-dm-sans.txt`.
+A origem do Pages é **main /docs**. O site mantém a instrução **noindex**. Confira os [limites de uso do GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) antes de iniciar uma operação comercial. As imagens são ilustrativas. A licença da fonte está em [DM Sans](docs/assets/licenca-dm-sans.txt).
 
 ## Verificações
 
@@ -54,6 +43,7 @@ A geração substitui `docs/index.html`. Altere o modelo ou o conteúdo na orige
 ```sh
 npm install --no-save --package-lock=false playwright @electric-sql/pglite
 npx playwright install chromium
+node --test verificacao/pages.cjs
 node --test verificacao/banco.cjs
 node --test verificacao/navegador.cjs
 node --test verificacao/remoto.cjs

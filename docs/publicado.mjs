@@ -1,13 +1,14 @@
 import { catalog, fields, normalize } from './conteudo.mjs';
 
-export async function loadPublished(url, key) {
-  const endpoint=url+'/rest/v1/polartech_conteudo?estado=eq.publicado&select=dados';
+export async function loadPublished(url, key,refreshForms) {
+  const endpoint=url ? url+'/rest/v1/polartech_conteudo?estado=eq.publicado&select=dados' : 'conteudo.json';
   const response=await fetch(endpoint,{
-    headers:{apikey:key},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',
+    headers:key?{apikey:key}:{},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',
     signal:AbortSignal.timeout(4000)
   });
   if (!response.ok) throw new Error('Falha de leitura.');
-  const [row]=await response.json();
+  const result=await response.json();
+  const row=url?result[0]:{dados:result};
   if (!row?.dados) return;
   const data=normalize(row.dados);
   const values=fields(data);
@@ -24,7 +25,12 @@ export async function loadPublished(url, key) {
   find('#industrial-title').textContent=data.tituloIndustrial;
   find('.industrial-copy p').textContent=data.textoIndustrial;
   find('#industrial-cta span').textContent=data.chamadaIndustrial;
-  find('option[value=industrial]').textContent=data.tituloIndustrial;
+  find('#servicos-titulo').textContent=data.tituloServicos;
+  find('#pedido-titulo').textContent=data.tituloOrcamento;
+  document.documentElement.dataset.defaultTheme=data.tema;
+  window.dispatchEvent(new Event('polartech-theme'));
+  find('#service').innerHTML=values.formularios;
+  refreshForms();
   find('#warranty').hidden=!data.garantia;
   find('meta[name=description]').content='PolarTech Refrigeração Comercial. '+data.descricao;
   find('meta[property="og:description"]').content=data.descricao;

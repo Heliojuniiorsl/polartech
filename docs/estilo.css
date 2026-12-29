@@ -393,3 +393,46 @@ h1,.caption,.coverage p,.intro h2,.modal h2,.modal p,summary,.faq p,.industrial-
  .lead .btn{padding-inline:1.3rem}
 }
 @media(max-width:35rem){#company-field,#size-field,#city-field,#district-field{grid-column:1/-1}}
+
+/* Tema e atalhos do cabeçalho */
+.top-actions{display:flex;justify-self:end;align-items:center;gap:1rem}
+.theme-switch{width:2.55rem;height:2.55rem;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--ink);background:var(--mist)}
+.theme-switch svg{width:1.21rem;height:1.21rem}
+.theme-switch:hover{color:var(--blue)}
+@media(max-width:64rem){
+ .top-actions{gap:.4rem}
+ .bar{grid-template-columns:auto 1fr auto}
+ .nav{gap:.85rem}
+}
+@media(max-width:55rem) and (min-width:51.01rem), (max-width:28rem){
+ .contact span{display:none}
+ .contact{padding:.5rem;min-width:2.55rem}
+ .contact svg{width:1.55rem;height:1.55rem}
+ .bar{gap:.55rem}
+ .bar .brand{width:min(46vw,11rem)}
+}
+@media(max-width:22rem){.top-actions{gap:.2rem}.bar{gap:.3rem}}
+:root[data-theme=escuro]{
+ color-scheme:dark;--ink:#f1f6ff;--text:#bccde3;--blue:#76b9ff;
+ --blue-hover:#0454d5;--line:#2b405b;--mist:#11233c;
+ --surface:#0c192c;background:var(--surface)
+}
+[data-theme=escuro] :is(.top,.nav,.skip,dialog,.circle){background:var(--surface);color:var(--ink);border-color:var(--line)}
+[data-theme=escuro] .top{box-shadow:0 1px var(--line)}
+[data-theme=escuro] .btn:not(.industrial-cta){background:#075eea;color:white}
+[data-theme=escuro] .btn:not(.industrial-cta):hover{background:#054cc4}
+[data-theme=escuro] :is(.nav a,.benefits,.signature>span){color:var(--text)}
+[data-theme=escuro] :is(.nav a:hover,.nav a[aria-current]){color:var(--blue)}
+[data-theme=escuro] :is(.brand,.social-bio img){background:white;padding:.3rem .5rem;border-radius:.4rem}
+[data-theme=escuro] .hero{--wall:#10223b}
+[data-theme=escuro] .scene:after{background:linear-gradient(90deg,var(--wall) 0%,#10223bea 10%,#10223b55 29%,transparent 53%)}
+[data-theme=escuro] .scene img{filter:brightness(.75)}
+[data-theme=escuro] :is(.field input,.field select,.field textarea,.stepper){background-color:var(--surface);border-color:#405773;color:var(--ink)}
+[data-theme=escuro] .field select{background-image:none;appearance:auto;padding-right:.5rem}
+[data-theme=escuro] :is(input,textarea)::placeholder{color:#97acc5}
+[data-theme=escuro] .industrial{background:#092142}
+[data-theme=escuro] .caption svg{border-color:#395571}
+[data-theme=escuro] .service:hover .caption svg,[data-theme=escuro] .circle:hover,[data-theme=escuro] .stepper button:hover{background:#183657}
+@media(max-width:44rem){
+ [data-theme=escuro] .scene:after{background:linear-gradient(180deg,var(--wall) 0%,#10223b80 15%,transparent 42%)}
+}

@@ -2,22 +2,24 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
+  <base href="../">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>Editor do site | PolarTech</title>
-  <link rel="icon" href="/assets/floco.svg">
-  <link rel="stylesheet" href="/estilo.css">
-  <link rel="stylesheet" href="/admin/painel.css">
-  <script defer src="/admin/painel.js"></script>
+  <link rel="icon" href="assets/floco.svg">
+  <link rel="stylesheet" href="estilo.css">
+  <link rel="stylesheet" href="admin/painel.css">
+  <script src="tema.js"></script>
+  <script type="module" src="admin/painel.js"></script>
 </head>
-<body>
-<header><img src="/assets/polartech.webp" alt="PolarTech"><span id="mode">Editor local</span><a id="site" href="/" rel="noopener" target="_blank">Ver site salvo</a><button id="logout" type="button" hidden>Sair</button></header>
+<body data-pages>
+<header><img src="assets/polartech.webp" alt="PolarTech"><span id="mode">Administração</span><a id="site" href="./" rel="noopener" target="_blank">Ver site</a><button type="button" class="theme-switch" aria-label="Alternar tema"></button><button id="logout" type="button" hidden>Sair</button></header>
 <p id="locked" class="lock" role="status">Carregando o editor…</p>
 <section id="access" hidden>
   <h1>Acesso ao painel</h1>
   <p>Use a conta de administrador da PolarTech.</p>
   <form id="login" method="post">
-    <label class="field">E-mail<input type="email" id="email" required autocomplete="username"></label>
+    <label class="field"><span id="username-label">Login</span><input type="text" id="email" required autocomplete="username"></label>
     <label class="field">Senha<input type="password" id="password" required autocomplete="current-password"></label>
     <button type="submit" class="btn primary">Entrar</button>
     <p id="auth-note" role="alert"></p>
@@ -25,9 +27,24 @@
 </section>
 <main id="app" hidden>
  <div class="title">
-  <div><h1>Conteúdo do site</h1><p>Edite o texto e confira a prévia antes de salvar.</p></div>
-  <button type="button" id="undo">Desfazer alterações</button>
+  <div><h1>Conteúdo do site</h1><p><span id="subtitle">Edite o conteúdo e confira a prévia antes de salvar.</span></p></div>
+  <div class="tools actions">
+    <button type="button" id="undo">Desfazer alterações</button>
+    <button type="button" id="export" hidden>Exportar</button>
+    <button type="button" id="github" hidden>Publicar no GitHub</button>
+  </div>
  </div>
+ <section id="transfer" hidden>
+    <h2>Publicar o conteúdo</h2>
+    <p>Salve o rascunho e baixe o arquivo <strong>conteudo.json</strong>. No GitHub, envie esse arquivo para a pasta <strong>docs</strong> e confirme a alteração com sua conta autorizada.</p>
+    <div class="form-tools">
+      <button type="button" id="download">Baixar conteudo.json</button>
+      <a href="https://github.com/Heliojuniiorsl/polartech/upload/main/docs" target="_blank" rel="noopener noreferrer">Abrir envio no GitHub ↗</a>
+      <button type="button" id="import">Importar arquivo</button>
+      <input id="load-file" type="file" accept="application/json,.json" hidden>
+      <button type="button" id="reset">Restaurar site publicado</button>
+    </div>
+ </section>
  <div class="editor">
   <section aria-label="Editar informações">
     <nav id="categories" aria-label="Seção do site"></nav>

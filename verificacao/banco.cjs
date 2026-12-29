@@ -22,7 +22,7 @@ test('RLS, acesso por UUID, publicação atômica, concorrência e revogação',
   await db.exec(readFileSync('supabase/migrations/001_polartech.sql','utf8'));
   await db.exec(`insert into polartech_privado.administradores values ('${admin}')`);
   const asUser=uid=>db.exec(`reset role; set role ${uid?'authenticated':'anon'}; set "request.jwt.claim.sub"='${uid||''}'`);
-  const data=JSON.parse(readFileSync('conteudo.json','utf8'));
+  const data=JSON.parse(readFileSync('docs/conteudo.json','utf8'));
   const states=async()=>(await db.query('select estado from public.polartech_conteudo order by estado')).rows.map(row=>row.estado);
   const save=(version,body,publish=false)=>db.query('select public.polartech_gravar($1,$2::jsonb,$3) as version',[version,body && JSON.stringify(body),publish]);
   const denied=error=>error.code==='42501';
